@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家計管理</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+    <style>
+        :root {
+            --color-primary: #2D7F4F;
+            --color-primary-light: #4A9F6F;
+            --color-primary-bg: #F0F7F4;
+            --color-neutral: #6B7280;
+            --color-neutral-light: #D1D5DB;
+            --color-surface: #F9FAFB;
+            --color-warning: #E86C3C;
+            --color-warning-light: #FEF3E9;
+            --color-text: #1F2937;
+            --color-text-secondary: #6B7280;
+            --color-white: #FFFFFF;
+            --color-border: #E5E7EB;
+
+            --font-display: 'Poppins', sans-serif;
+            --font-body: 'Inter', sans-serif;
+
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-2xl: 3rem;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --color-surface: #111827;
+                --color-text: #F3F4F6;
+                --color-text-secondary: #D1D5DB;
+                --color-white: #1F2937;
+                --color-border: #374151;
+                --color-primary-bg: #1A3A2F;
+                --color-warning-light: #3D2A1E;
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --color-surface: #111827;
+            --color-text: #F3F4F6;
+            --color-text-secondary: #D1D5DB;
+            --color-white: #1F2937;
+            --color-border: #374151;
+            --color-primary-bg: #1A3A2F;
+            --color-warning-light: #3D2A1E;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--color-surface);
+            color: var(--color-text);
+            font-family: var(--font-body);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+
+        header {
+            background: var(--color-white);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .summary {
+            background: var(--color-primary-bg);
+            border-left: 4px solid var(--color-primary);
+            padding: var(--spacing-xl);
+            border-radius: 8px;
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .summary-item {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .summary-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-label {
+            color: var(--color-text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .summary-value {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: var(--spacing-xl);
+        }
+
+        .section {
+            background: var(--color-white);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: var(--spacing-xl);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .section-title::before {
+            content: '';
+            width: 3px;
+            height: 1.5rem;
+            background: var(--color-primary);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            color: var(--color-text);
+            font-weight: 500;
+            margin-bottom: var(--spacing-sm);
+            font-size: 0.875rem;
+        }
+
+        input {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            background: var(--color-surface);
+            color: var(--color-text);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(45, 127, 79, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-primary);
+            color: var(--color-white);
+            border: none;
+            border-radius: 6px;
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--color-primary-light);
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md) 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item-name {
+            color: var(--color-text);
+            font-weight: 500;
+        }
+
+        .item-value {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .btn-small {
+            width: auto;
+            padding: var(--spacing-xs) var(--spacing-md);
+            font-size: 0.75rem;
+            background: var(--color-neutral-light);
+            color: var(--color-text);
+        }
+
+        .btn-small:hover {
+            background: var(--color-neutral);
+            color: var(--color-white);
+        }
+
+        .btn-delete {
+            background: var(--color-warning);
+        }
+
+        .btn-delete:hover {
+            background: #D85C2F;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--color-text-secondary);
+        }
+
+        .positive {
+            color: var(--color-primary);
+        }
+
+        .negative {
+            color: var(--color-warning);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--spacing-lg);
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .summary-value {
+                font-size: 1.5rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>家計管理</h1>
+    </header>
+
+    <div class="container">
+        <div class="summary">
+            <div class="summary-item">
+                <div class="summary-label">総資産額</div>
+                <div class="summary-value" id="totalAssets">¥0</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- 資産セクション -->
+            <div class="section">
+                <h2 class="section-title">資産</h2>
+
+                <div class="form-group">
+                    <label>銀行残高 (円)</label>
+                    <input type="number" id="bankBalance" placeholder="0" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label>投資額 (円)</label>
+                    <input type="number" id="investment" placeholder="0" value="0">
+                </div>
+
+                <button onclick="addAsset()">資産項目を追加</button>
+
+                <div id="assetsList" style="margin-top: var(--spacing-lg);">
+                    <div class="empty-state">
+                        <p>カスタム資産項目はありません</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 支出セクション -->
+            <div class="section">
+                <h2 class="section-title">定期支出</h2>
+
+                <div id="expensesList"></div>
+
+                <button onclick="addExpense()" style="margin-top: var(--spacing-lg);">支出項目を追加</button>
+            </div>
+        </div>
+
+        <!-- 支出詳細セクション -->
+        <div class="section" style="margin-top: var(--spacing-xl);">
+            <h2 class="section-title">支出詳細</h2>
+
+            <div class="form-group">
+                <label>項目名</label>
+                <input type="text" id="expenseName" placeholder="例: 家賃">
+            </div>
+
+            <div class="form-group">
+                <label>金額 (円)</label>
+                <input type="number" id="expenseAmount" placeholder="0" value="0">
+            </div>
+
+            <button onclick="addExpenseItem()">支出を記録</button>
+
+            <div id="expenseHistory" style="margin-top: var(--spacing-xl);">
+                <h3 style="font-size: 1rem; margin-bottom: var(--spacing-lg); color: var(--color-text-secondary);">
+                    支出履歴
+                </h3>
+                <div id="expenseItemsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // データの初期化
+        function initData() {
+            if (!localStorage.getItem('assets')) {
+                localStorage.setItem('assets', JSON.stringify({
+                    bank: 0,
+                    investment: 0,
+                    custom: []
+                }));
+            }
+            if (!localStorage.getItem('expenses')) {
+                localStorage.setItem('expenses', JSON.stringify({
+                    items: []
+                }));
+            }
+            if (!localStorage.getItem('expenseItems')) {
+                localStorage.setItem('expenseItems', JSON.stringify([]));
+            }
+        }
+
+        // 資産データを取得
+        function getAssets() {
+            return JSON.parse(localStorage.getItem('assets')) || { bank: 0, investment: 0, custom: [] };
+        }
+
+        // 支出データを取得
+        function getExpenses() {
+            return JSON.parse(localStorage.getItem('expenses')) || { items: [] };
+        }
+
+        // 支出アイテムを取得
+        function getExpenseItems() {
+            return JSON.parse(localStorage.getItem('expenseItems')) || [];
+        }
+
+        // 資産を保存
+        function saveAssets(assets) {
+            localStorage.setItem('assets', JSON.stringify(assets));
+        }
+
+        // 支出を保存
+        function saveExpenses(expenses) {
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+        }
+
+        // 支出アイテムを保存
+        function saveExpenseItems(items) {
+            localStorage.setItem('expenseItems', JSON.stringify(items));
+        }
+
+        // 総資産額を計算して表示
+        function updateTotalAssets() {
+            const assets = getAssets();
+            const total = assets.bank + assets.investment + assets.custom.reduce((sum, item) => sum + item.amount, 0);
+            document.getElementById('totalAssets').textContent = '¥' + total.toLocaleString();
+        }
+
+        // 銀行残高を更新
+        document.getElementById('bankBalance').addEventListener('change', function() {
+            const assets = getAssets();
+            assets.bank = parseInt(this.value) || 0;
+            saveAssets(assets);
+            updateTotalAssets();
+        });
+
+        // 投資額を更新
+        document.getElementById('investment').addEventListener('change', function() {
+            const assets = getAssets();
+            assets.investment = parseInt(this.value) || 0;
+            saveAssets(assets);
+            updateTotalAssets();
+        });
+
+        // 資産を追加
+        function addAsset() {
+            const name = prompt('資産項目の名称を入力してください (例: 定期預金)');
+            if (!name) return;
+
+            const amount = prompt('金額を入力してください');
+            if (amount === null) return;
+
+            const assets = getAssets();
+            assets.custom.push({ name, amount: parseInt(amount) || 0 });
+            saveAssets(assets);
+            updateTotalAssets();
+            displayAssets();
+        }
+
+        // 資産リストを表示
+        function displayAssets() {
+            const assets = getAssets();
+            const list = document.getElementById('assetsList');
+
+            if (assets.custom.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>カスタム資産項目はありません</p></div>';
+                return;
+            }
+
+            list.innerHTML = assets.custom.map((item, index) => `
+                <div class="item">
+                    <span class="item-name">${item.name}</span>
+                    <div style="display: flex; align-items: center; gap: var(--spacing-md);">
+                        <span class="item-value">¥${item.amount.toLocaleString()}</span>
+                        <button class="btn-small btn-delete" onclick="deleteAsset(${index})">削除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 資産を削除
+        function deleteAsset(index) {
+            if (confirm('この項目を削除しますか？')) {
+                const assets = getAssets();
+                assets.custom.splice(index, 1);
+                saveAssets(assets);
+                updateTotalAssets();
+                displayAssets();
+            }
+        }
+
+        // 支出項目を追加
+        function addExpense() {
+            const name = prompt('支出項目の名称を入力してください (例: 家賃)');
+            if (!name) return;
+
+            const expenses = getExpenses();
+            expenses.items.push({ name, amount: 0 });
+            saveExpenses(expenses);
+            displayExpenses();
+        }
+
+        // 支出リストを表示
+        function displayExpenses() {
+            const expenses = getExpenses();
+            const list = document.getElementById('expensesList');
+
+            if (expenses.items.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>支出項目を追加してください</p></div>';
+                return;
+            }
+
+            list.innerHTML = expenses.items.map((item, index) => `
+                <div class="form-group">
+                    <label>${item.name}</label>
+                    <input type="number" value="${item.amount}" onchange="updateExpenseItem(${index}, this.value)">
+                </div>
+            `).join('');
+        }
+
+        // 支出項目を更新
+        function updateExpenseItem(index, amount) {
+            const expenses = getExpenses();
+            expenses.items[index].amount = parseInt(amount) || 0;
+            saveExpenses(expenses);
+        }
+
+        // 支出アイテムを記録
+        function addExpenseItem() {
+            const name = document.getElementById('expenseName').value;
+            const amount = parseInt(document.getElementById('expenseAmount').value) || 0;
+
+            if (!name) {
+                alert('項目名を入力してください');
+                return;
+            }
+
+            const items = getExpenseItems();
+            items.push({ name, amount, date: new Date().toLocaleDateString('ja-JP') });
+            saveExpenseItems(items);
+
+            document.getElementById('expenseName').value = '';
+            document.getElementById('expenseAmount').value = '0';
+            displayExpenseItems();
+        }
+
+        // 支出アイテムリストを表示
+        function displayExpenseItems() {
+            const items = getExpenseItems();
+            const list = document.getElementById('expenseItemsList');
+
+            if (items.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>支出の記録がありません</p></div>';
+                return;
+            }
+
+            list.innerHTML = items.slice().reverse().map((item, index) => `
+                <div class="item">
+                    <div>
+                        <div class="item-name">${item.name}</div>
+                        <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: var(--spacing-xs);">${item.date}</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: var(--spacing-md);">
+                        <span class="item-value negative">-¥${item.amount.toLocaleString()}</span>
+                        <button class="btn-small btn-delete" onclick="deleteExpenseItem(${items.length - 1 - index})">削除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 支出アイテムを削除
+        function deleteExpenseItem(index) {
+            if (confirm('この支出記録を削除しますか？')) {
+                const items = getExpenseItems();
+                items.splice(index, 1);
+                saveExpenseItems(items);
+                displayExpenseItems();
+            }
+        }
+
+        // 初期化と表示
+        initData();
+
+        // 初期値を読み込み
+        const assets = getAssets();
+        document.getElementById('bankBalance').value = assets.bank;
+        document.getElementById('investment').value = assets.investment;
+
+        updateTotalAssets();
+        displayAssets();
+        displayExpenses();
+        displayExpenseItems();
+    </script>
+</body>
+</html>
