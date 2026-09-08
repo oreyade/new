@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>Hypertrophy Log — 筋肥大トレーニング管理</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="app-header__title">
+    <strong id="headerTitle">TODAY</strong>
+    <span id="headerDate" class="muted"></span>
+  </div>
+  <div id="headerStatus" class="pill pill--muted">…</div>
+</header>
+
+<main id="view" class="view"></main>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tab is-active" data-view="today"><span class="tab__icon">◎</span>TODAY</button>
+  <button class="tab" data-view="log"><span class="tab__icon">＋</span>記録</button>
+  <button class="tab" data-view="muscles"><span class="tab__icon">▤</span>筋群</button>
+  <button class="tab" data-view="progress"><span class="tab__icon">◪</span>進捗</button>
+  <button class="tab" data-view="settings"><span class="tab__icon">⚙</span>設定</button>
+</nav>
+
+<div id="toast" class="toast" hidden></div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
