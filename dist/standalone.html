@@ -1,0 +1,3047 @@
+<title>Hypertrophy Log</title>
+<style>
+/* スマートフォン優先。ジムで片手・親指で操作できることを最優先にした配置。 */
+:root {
+  --bg: #0e1116;
+  --surface: #171c24;
+  --surface-2: #1f2732;
+  --line: #2b3441;
+  --text: #e9eef5;
+  --muted: #93a1b5;
+  --accent: #4ade80;
+  --accent-dim: #16351f;
+  --warn: #fbbf24;
+  --warn-dim: #3a2f0e;
+  --over: #f87171;
+  --over-dim: #3a1a1a;
+  --info: #60a5fa;
+  --radius: 14px;
+  --tap: 52px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  padding-bottom: calc(78px + env(safe-area-inset-bottom));
+}
+
+/* --- ヘッダ / タブ ------------------------------------------------- */
+.app-header {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px calc(12px);
+  background: rgba(14, 17, 22, .93);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.app-header__title strong { font-size: 17px; letter-spacing: .04em; }
+.app-header__title span { display: block; font-size: 11px; }
+
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  background: rgba(20, 25, 32, .97);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab {
+  appearance: none; border: 0; background: none; color: var(--muted);
+  font-size: 10px; padding: 9px 2px 10px; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; min-height: 60px; font-family: inherit;
+}
+.tab__icon { font-size: 19px; line-height: 1; }
+.tab.is-active { color: var(--accent); }
+
+.view { padding-block: 16px 24px; padding-inline: 16px; max-width: 720px; margin: 0 auto; }
+
+/* --- 汎用 ----------------------------------------------------------- */
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+}
+.card--flat { background: var(--surface-2); }
+.card__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.card__title { font-size: 13px; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+
+h2.section { font-size: 13px; letter-spacing: .08em; color: var(--muted); margin: 20px 4px 8px; text-transform: uppercase; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.tiny { font-size: 11px; }
+.big-num { font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mono { font-variant-numeric: tabular-nums; }
+.row { display: flex; align-items: center; gap: 8px; }
+.row--between { justify-content: space-between; }
+.wrap { flex-wrap: wrap; }
+.stack > * + * { margin-top: 8px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; font-size: 11px; white-space: nowrap;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+}
+.pill--ok { background: var(--accent-dim); color: var(--accent); border-color: transparent; }
+.pill--warn { background: var(--warn-dim); color: var(--warn); border-color: transparent; }
+.pill--over { background: var(--over-dim); color: var(--over); border-color: transparent; }
+.pill--info { background: #16283f; color: var(--info); border-color: transparent; }
+.pill--muted { background: var(--surface-2); }
+
+button, input, select { font-family: inherit; font-size: 15px; }
+.btn {
+  appearance: none; border: 1px solid var(--line); background: var(--surface-2);
+  color: var(--text); border-radius: 10px; padding: 11px 14px; min-height: 44px;
+  font-weight: 600;
+}
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--accent); color: #06210f; border-color: transparent; }
+.btn--ghost { background: transparent; }
+.btn--danger { color: var(--over); }
+.btn--block { width: 100%; }
+.btn--sm { min-height: 36px; padding: 6px 10px; font-size: 13px; font-weight: 500; }
+
+label.field { display: block; margin-bottom: 10px; }
+label.field > span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+input[type="number"], input[type="text"], input[type="date"], select {
+  width: 100%; padding: 10px 12px; min-height: 44px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 10px; color: var(--text);
+}
+input:focus, select:focus { outline: 2px solid var(--info); outline-offset: 1px; }
+button:focus-visible, .mrow:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .btn:active, .picker__item:active { transform: none; }
+}
+
+/* --- ボリュームバー -------------------------------------------------- */
+.vbar { position: relative; height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.vbar__range { position: absolute; top: 0; bottom: 0; background: #24384a; }
+.vbar__fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--accent); border-radius: 999px; }
+.vbar__fill.is-under { background: var(--warn); }
+.vbar__fill.is-over { background: var(--over); }
+
+/* --- TODAY 処方カード ------------------------------------------------ */
+.rx { border-left: 3px solid var(--accent); }
+.rx__name { font-size: 17px; font-weight: 700; }
+.rx__numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 6px; text-align: center; }
+.rx__num { background: var(--surface-2); border-radius: 10px; padding: 8px 4px; }
+.rx__num b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+.rx__num span { font-size: 10px; color: var(--muted); }
+
+/* --- 記録画面 -------------------------------------------------------- */
+.picker { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.picker::-webkit-scrollbar { display: none; }
+.picker__item {
+  flex: 0 0 auto; padding: 9px 13px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--muted); font-size: 13px; min-height: 40px;
+}
+.picker__item.is-active { background: var(--accent); color: #06210f; border-color: transparent; font-weight: 700; }
+
+.stepper { display: grid; grid-template-columns: var(--tap) 1fr var(--tap); gap: 8px; align-items: stretch; }
+.stepper__btn {
+  appearance: none; border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+  border-radius: 12px; font-size: 26px; font-weight: 300; min-height: var(--tap); line-height: 1;
+}
+.stepper__btn:active { background: var(--accent); color: #06210f; }
+.stepper__value {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px;
+}
+.stepper__value input {
+  border: 0; background: transparent; text-align: center; font-size: 26px; font-weight: 700;
+  padding: 0; min-height: 0; font-variant-numeric: tabular-nums;
+}
+.stepper__value span { font-size: 10px; color: var(--muted); letter-spacing: .08em; }
+
+.rir-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.rir {
+  min-height: var(--tap); border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 17px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+}
+.rir small { font-size: 9px; font-weight: 400; color: var(--muted); }
+.rir.is-active { background: var(--accent); color: #06210f; border-color: transparent; }
+.rir.is-active small { color: #06210f; }
+.rir.is-sub.is-active { background: var(--warn); color: #241c00; }
+
+.setline {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 10px; border-radius: 10px; background: var(--surface-2); margin-bottom: 6px;
+}
+.setline__idx { width: 22px; color: var(--muted); font-size: 12px; }
+.setline__main { flex: 1; font-variant-numeric: tabular-nums; }
+.setline--sub { opacity: .72; border-left: 3px solid var(--warn); }
+.setline--prep { opacity: .55; border-left: 3px solid var(--line); }
+
+.sticky-actions {
+  position: sticky; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 10;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  padding: 8px 0 10px; margin-top: 4px;
+  background: linear-gradient(to bottom, rgba(14,17,22,0) 0%, var(--bg) 18%, var(--bg) 100%);
+}
+.sticky-actions .btn { min-height: var(--tap); }
+
+/* --- 一覧行 ---------------------------------------------------------- */
+.mrow { display: block; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 12px; margin-bottom: 8px; color: var(--text); }
+.mrow__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.mrow__name { font-weight: 700; }
+.mrow__stats { display: flex; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
+
+/* --- グラフ ---------------------------------------------------------- */
+.chart { width: 100%; height: auto; display: block; }
+.chart-legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* --- シグナル -------------------------------------------------------- */
+.signal { display: flex; gap: 8px; padding: 9px 10px; border-radius: 10px; background: var(--surface-2); margin-bottom: 6px; font-size: 13px; }
+.signal--watch { border-left: 3px solid var(--warn); }
+.signal--info { border-left: 3px solid var(--info); }
+
+/* --- トースト -------------------------------------------------------- */
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 50;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+  padding: 10px 16px; border-radius: 999px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+}
+
+.note { font-size: 12px; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 9px 10px; }
+.divider { height: 1px; background: var(--line); margin: 14px 0; }
+.hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+</style>
+<header class="app-header">
+  <div class="app-header__title">
+    <strong id="headerTitle">TODAY</strong>
+    <span id="headerDate" class="muted"></span>
+  </div>
+  <div id="headerStatus" class="pill pill--muted">…</div>
+</header>
+
+<main id="view" class="view"></main>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tab is-active" data-view="today"><span class="tab__icon">◎</span>TODAY</button>
+  <button class="tab" data-view="log"><span class="tab__icon">＋</span>記録</button>
+  <button class="tab" data-view="muscles"><span class="tab__icon">▤</span>筋群</button>
+  <button class="tab" data-view="progress"><span class="tab__icon">◪</span>進捗</button>
+  <button class="tab" data-view="settings"><span class="tab__icon">⚙</span>設定</button>
+</nav>
+
+<div id="toast" class="toast" hidden></div>
+<script type="module">
+// ===== js/engine.js ================================================
+const engineMod = (() => {
+// server/engine/*.py のブラウザ向け移植。
+// Python版が参照実装で、こちらは同じ判定を単体HTML(サーバなし)で動かすための移植。
+// 判定ルール・しきい値・メッセージはPython版と一対一で対応させている。
+// 対応テスト: tests/test_engine.py（Python） / tests/test_engine.mjs（この移植）
+
+// =====================================================================
+// constants.py
+// =====================================================================
+
+const MUSCLES = [
+  { key: 'chest', label: '胸' },
+  { key: 'back', label: '背中' },
+  { key: 'shoulders', label: '肩' },
+  { key: 'biceps', label: '上腕二頭筋' },
+  { key: 'triceps', label: '上腕三頭筋' },
+  { key: 'quads', label: '大腿四頭筋' },
+  { key: 'hamstrings', label: 'ハムストリング' },
+  { key: 'glutes', label: '臀部' },
+  { key: 'calves', label: 'ふくらはぎ' },
+];
+const MUSCLE_KEYS = MUSCLES.map((m) => m.key);
+const MUSCLE_LABELS = Object.fromEntries(MUSCLES.map((m) => [m.key, m.label]));
+
+const PRIORITIES = {
+  high: { label: '最優先', weight: 1.25 },
+  normal: { label: '通常', weight: 1.0 },
+  low: { label: '低優先', weight: 0.75 },
+};
+
+const DEFAULT_RULES = {
+  hardSetRirMax: 3,
+  partialCredit: { 4: 0.5, 5: 0.25 },
+  warmupRirMin: 6,
+  minHypertrophyReps: 5,
+  maxHypertrophyReps: 30,
+  secondaryDefaultFraction: 0.5,
+  volumeSpikeRatio: 1.3,
+  performanceDropRatio: 0.95,
+  recoveryHintDays: 2,
+  loadStepUpperKg: 2.5,
+  loadStepLowerKg: 5.0,
+  deloadRatio: 0.9,
+  stallSessions: 3,
+};
+
+const DEFAULT_TARGETS = {
+  chest: { min: 10, max: 16 },
+  back: { min: 12, max: 18 },
+  shoulders: { min: 8, max: 14 },
+  biceps: { min: 6, max: 12 },
+  triceps: { min: 6, max: 12 },
+  quads: { min: 8, max: 16 },
+  hamstrings: { min: 6, max: 14 },
+  glutes: { min: 6, max: 14 },
+  calves: { min: 6, max: 12 },
+};
+
+const M = (muscle, fraction) => ({ muscle, fraction });
+
+const EXERCISE_LIBRARY = [
+  { name: 'ベンチプレス', muscles: [M('chest', 1), M('triceps', 0.5), M('shoulders', 0.5)], lower: false },
+  { name: 'インクラインダンベルプレス', muscles: [M('chest', 1), M('shoulders', 0.5), M('triceps', 0.5)], lower: false },
+  { name: 'ケーブルフライ', muscles: [M('chest', 1)], lower: false },
+  { name: 'ラットプルダウン', muscles: [M('back', 1), M('biceps', 0.5)], lower: false },
+  { name: 'バーベルロウ', muscles: [M('back', 1), M('biceps', 0.5)], lower: false },
+  { name: 'チンニング', muscles: [M('back', 1), M('biceps', 0.5)], lower: false },
+  { name: 'ショルダープレス', muscles: [M('shoulders', 1), M('triceps', 0.5)], lower: false },
+  { name: 'サイドレイズ', muscles: [M('shoulders', 1)], lower: false },
+  { name: 'リアデルトフライ', muscles: [M('shoulders', 1), M('back', 0.5)], lower: false },
+  { name: 'バーベルカール', muscles: [M('biceps', 1)], lower: false },
+  { name: 'インクラインダンベルカール', muscles: [M('biceps', 1)], lower: false },
+  { name: 'ケーブルプレスダウン', muscles: [M('triceps', 1)], lower: false },
+  { name: 'スカルクラッシャー', muscles: [M('triceps', 1)], lower: false },
+  { name: 'バックスクワット', muscles: [M('quads', 1), M('glutes', 0.5)], lower: true },
+  { name: 'レッグプレス', muscles: [M('quads', 1), M('glutes', 0.5)], lower: true },
+  { name: 'レッグエクステンション', muscles: [M('quads', 1)], lower: true },
+  { name: 'ルーマニアンデッドリフト', muscles: [M('hamstrings', 1), M('glutes', 1), M('back', 0.5)], lower: true },
+  { name: 'レッグカール', muscles: [M('hamstrings', 1)], lower: true },
+  { name: 'ヒップスラスト', muscles: [M('glutes', 1), M('hamstrings', 0.5)], lower: true },
+  { name: 'カーフレイズ', muscles: [M('calves', 1)], lower: true },
+];
+
+// =====================================================================
+// 小道具（日付・数値整形）
+// =====================================================================
+
+const DAY_MS = 86400000;
+
+/** 'YYYY-MM-DD' → 通日（UTC基準の整数）。タイムゾーンの影響を受けない比較用。 */
+function toDay(iso) {
+  if (iso === null || iso === undefined) return null;
+  const text = String(iso).slice(0, 10);
+  const parts = text.split('-');
+  if (parts.length !== 3) return null;
+  const [y, m, d] = parts.map(Number);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return null;
+  return Math.floor(Date.UTC(y, m - 1, d) / DAY_MS);
+}
+
+function fromDay(day) {
+  return new Date(day * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Python の書式 :g 相当（12.0 → "12", 12.5 → "12.5"）。 */
+function g(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return String(value);
+  return Number.isInteger(n) ? String(n) : String(parseFloat(n.toFixed(6)));
+}
+
+/**
+ * Pythonの round() と同じ丸め。参照実装(server/engine)と出力を一致させるために必要。
+ * Pythonは「doubleが表す厳密な10進値」を丸め、ちょうど半分のときだけ偶数側に寄せる。
+ * value*10^digits で判定すると乗算誤差で「ちょうど半分」を誤判定するため、
+ * toFixed で厳密な10進展開を取り出してから桁を見る。
+ */
+function roundHalfEven(value, digits = 0) {
+  if (!Number.isFinite(value) || Math.abs(value) >= 1e21) return value;
+  const sign = value < 0 ? -1 : 1;
+  const text = Math.abs(value).toFixed(Math.min(100, digits + 30));
+  const dot = text.indexOf('.');
+  const intPart = text.slice(0, dot);
+  const frac = text.slice(dot + 1);
+  const keep = frac.slice(0, digits);
+  const rest = frac.slice(digits);
+
+  let roundUp;
+  if (rest[0] > '5') roundUp = true;
+  else if (rest[0] < '5') roundUp = false;
+  else if (/[1-9]/.test(rest.slice(1))) roundUp = true;
+  else roundUp = Number((intPart + keep).slice(-1)) % 2 === 1;  // ちょうど半分 → 偶数側へ
+
+  const truncated = Number(digits > 0 ? `${intPart}.${keep}` : intPart);
+  const result = roundUp ? Number((truncated + 10 ** -digits).toFixed(digits)) : truncated;
+  return sign * result;
+}
+
+const r0 = (v) => roundHalfEven(v, 0);
+const r1 = (v) => roundHalfEven(v, 1);
+const r2 = (v) => roundHalfEven(v, 2);
+const r3 = (v) => roundHalfEven(v, 3);
+
+// =====================================================================
+// sets.py — 1セットの評価
+// =====================================================================
+
+function mergeRules(rules) {
+  const merged = { ...DEFAULT_RULES, partialCredit: { ...DEFAULT_RULES.partialCredit } };
+  if (rules) {
+    Object.entries(rules).forEach(([key, value]) => {
+      if (key === 'partialCredit' && value && typeof value === 'object') {
+        Object.entries(value).forEach(([k, v]) => { merged.partialCredit[String(k)] = Number(v); });
+      } else if (key in merged) {
+        merged[key] = value;
+      }
+    });
+  }
+  return merged;
+}
+
+function estimated1rm(weight, reps, rir) {
+  if (weight <= 0 || reps <= 0) return 0.0;
+  const effective = reps + Math.max(0, rir);
+  return r1(weight * (1 + effective / 30));
+}
+
+function e1rmReliability(reps, rir) {
+  const effective = reps + Math.max(0, rir);
+  if (effective <= 10) return 'high';
+  if (effective <= 15) return 'medium';
+  return 'low';
+}
+
+function classifySet(rawSet, rules) {
+  const reps = Number(rawSet.reps || 0);
+  const weight = Number(rawSet.weight || 0);
+  let rir = rawSet.rir === null || rawSet.rir === undefined ? 0 : Number(rawSet.rir);
+  if (rir < 0) rir = 0;
+  const formBreakdown = !!rawSet.formBreakdown;
+
+  const hardMax = Number(rules.hardSetRirMax);
+  const warmupMin = Number(rules.warmupRirMin);
+
+  let category;
+  let credit;
+  if (reps <= 0) {
+    category = 'prep'; credit = 0.0;
+  } else if (rir <= hardMax) {
+    category = 'hard'; credit = 1.0;
+  } else if (rir >= warmupMin) {
+    category = 'prep'; credit = 0.0;
+  } else {
+    category = 'sub';
+    const partial = rules.partialCredit[String(Math.trunc(rir))];
+    credit = partial === undefined ? 0.25 : Number(partial);
+  }
+
+  const notes = [];
+  if (category === 'hard' && reps < rules.minHypertrophyReps) notes.push('低レップ（高強度寄り）のセットです');
+  if (category === 'hard' && reps > rules.maxHypertrophyReps) notes.push('高レップのセットです');
+  if (formBreakdown) notes.push('フォーム破綻の記録あり');
+  if (rir <= 0 && formBreakdown) notes.push('限界到達かつフォーム破綻。刺激より疲労コストが大きい可能性');
+
+  const proximity = Math.max(0, Math.min(1, 1 - rir / (hardMax + 1)));
+  let cost = rir <= 0 ? 1.0 : Math.max(0.2, 1 - 0.2 * rir);
+  if (formBreakdown) cost += 0.3;
+
+  return {
+    category,
+    credit,
+    reps,
+    weight,
+    rir,
+    formBreakdown,
+    proximity: r3(proximity),
+    fatigueCost: r3(cost),
+    e1rm: estimated1rm(weight, reps, rir),
+    tonnage: weight * reps,
+    notes,
+  };
+}
+
+function exerciseMuscles(exercise, rules) {
+  const result = [];
+  (exercise.muscles || []).forEach((entry) => {
+    if (typeof entry === 'string') {
+      result.push({ muscle: entry, fraction: 1.0 });
+    } else if (entry && entry.muscle) {
+      const fraction = entry.fraction === null || entry.fraction === undefined
+        ? rules.secondaryDefaultFraction : Number(entry.fraction);
+      result.push({ muscle: entry.muscle, fraction });
+    }
+  });
+  return result;
+}
+
+function flattenSets(state, rules) {
+  const exercises = new Map();
+  (state.exercises || []).forEach((ex) => { if (ex && ex.id) exercises.set(ex.id, ex); });
+  const records = [];
+
+  (state.sessions || []).forEach((session) => {
+    const day = toDay(session.date);
+    if (day === null) return;
+    (session.sets || []).forEach((rawSet, index) => {
+      const exercise = exercises.get(rawSet.exerciseId);
+      if (!exercise) return;
+      const evaluated = classifySet(rawSet, rules);
+      const targets = exerciseMuscles(exercise, rules);
+      const contributions = {};
+      const muscleFractions = {};
+      targets.forEach((t) => {
+        contributions[t.muscle] = evaluated.credit * t.fraction;
+        muscleFractions[t.muscle] = t.fraction;
+      });
+      records.push({
+        day,
+        date: fromDay(day),
+        sessionId: session.id || '',
+        exerciseId: exercise.id,
+        exerciseName: exercise.name || '',
+        index,
+        contributions,
+        muscleFractions,
+        ...evaluated,
+      });
+    });
+  });
+
+  records.sort((a, b) => a.day - b.day
+    || String(a.sessionId).localeCompare(String(b.sessionId))
+    || a.index - b.index);
+  return records;
+}
+
+// =====================================================================
+// volume.py — 週間ボリュームと目標範囲
+// =====================================================================
+
+function windowMetrics(records, muscle, startDay, endDay) {
+  let hard = 0; let partial = 0; let effective = 0; let tonnage = 0; let fatigueCost = 0;
+  const sessions = new Set();
+
+  records.forEach((rec) => {
+    if (rec.day < startDay || rec.day > endDay) return;
+    const share = rec.contributions[muscle];
+    if (share === undefined) return;
+    const fraction = rec.muscleFractions[muscle] ?? 1.0;
+    if (rec.category === 'hard') hard += fraction;
+    else if (rec.category === 'sub') partial += fraction;
+    if (share > 0) {
+      effective += share;
+      tonnage += rec.tonnage * fraction;
+      fatigueCost += rec.fatigueCost * fraction;
+      sessions.add(`${rec.day}:${rec.sessionId}`);
+    }
+  });
+
+  return {
+    hardSets: r1(hard),
+    partialSets: r1(partial),
+    effectiveSets: r1(effective),
+    tonnage: r0(tonnage),
+    sessions: sessions.size,
+    fatigueCost: r1(fatigueCost),
+  };
+}
+
+function averageMetrics(records, muscle, today, weeks = 4) {
+  const totals = { hardSets: 0, partialSets: 0, effectiveSets: 0, tonnage: 0 };
+  for (let index = 0; index < weeks; index += 1) {
+    const end = today - 7 * index;
+    const metrics = windowMetrics(records, muscle, end - 6, end);
+    totals.hardSets += metrics.hardSets;
+    totals.partialSets += metrics.partialSets;
+    totals.effectiveSets += metrics.effectiveSets;
+    totals.tonnage += metrics.tonnage;
+  }
+  return {
+    hardSets: r1(totals.hardSets / weeks),
+    partialSets: r1(totals.partialSets / weeks),
+    effectiveSets: r1(totals.effectiveSets / weeks),
+    tonnage: r0(totals.tonnage / weeks),
+    weeks,
+  };
+}
+
+function targetFor(state, muscle) {
+  const config = (state.muscles || {})[muscle] || {};
+  const fallback = DEFAULT_TARGETS[muscle] || { min: 8, max: 14 };
+  return {
+    min: Number(config.targetMin ?? fallback.min),
+    max: Number(config.targetMax ?? fallback.max),
+  };
+}
+
+function volumeStatus(hardSets, target) {
+  const low = target.min;
+  const high = target.max;
+  if (hardSets < low) {
+    const gap = r1(low - hardSets);
+    return {
+      level: 'under',
+      label: '不足',
+      message: `目標範囲(${g(low)}〜${g(high)})に対して約${g(gap)}セット少ない状態です`,
+    };
+  }
+  if (hardSets > high) {
+    const over = r1(hardSets - high);
+    return {
+      level: 'over',
+      label: '多すぎる可能性',
+      message: `目標範囲(${g(low)}〜${g(high)})を約${g(over)}セット上回っています。回復とパフォーマンス推移を確認してください`,
+    };
+  }
+  return {
+    level: 'in_range',
+    label: '適正',
+    message: `設定した目標範囲(${g(low)}〜${g(high)})の中に入っています`,
+  };
+}
+
+function daysSinceLast(records, muscle, today) {
+  let last = null;
+  records.forEach((rec) => {
+    if ((rec.contributions[muscle] || 0) > 0 && rec.day <= today) {
+      if (last === null || rec.day > last) last = rec.day;
+    }
+  });
+  return last === null ? null : today - last;
+}
+
+function performanceTrend(records, muscle, today, rules) {
+  const recentStart = today - 13;
+  const baseStart = recentStart - 28;
+  const baseEnd = recentStart - 1;
+  const recent = new Map();
+  const baseline = new Map();
+
+  records.forEach((rec) => {
+    if ((rec.muscleFractions[muscle] || 0) < 1.0) return;
+    if (rec.category === 'prep' || rec.e1rm <= 0) return;
+    if (rec.day >= recentStart && rec.day <= today) {
+      if (!recent.has(rec.exerciseId)) recent.set(rec.exerciseId, []);
+      recent.get(rec.exerciseId).push(rec.e1rm);
+    } else if (rec.day >= baseStart && rec.day <= baseEnd) {
+      if (!baseline.has(rec.exerciseId)) baseline.set(rec.exerciseId, []);
+      baseline.get(rec.exerciseId).push(rec.e1rm);
+    }
+  });
+
+  const ratios = [];
+  recent.forEach((values, exerciseId) => {
+    const baseValues = baseline.get(exerciseId);
+    if (!baseValues || baseValues.length === 0) return;
+    const mean = baseValues.reduce((a, b) => a + b, 0) / baseValues.length;
+    ratios.push(Math.max(...values) / mean);
+  });
+
+  if (ratios.length === 0) {
+    return { direction: 'unknown', label: 'データ不足', changePct: null, detail: '比較できる過去データがまだありません' };
+  }
+
+  const ratio = ratios.reduce((a, b) => a + b, 0) / ratios.length;
+  const change = r1((ratio - 1) * 100);
+  if (ratio >= 1.02) {
+    return { direction: 'up', label: 'パフォーマンス上昇', changePct: change, detail: `直近の推定1RMが基準比 +${g(change)}%` };
+  }
+  if (ratio <= rules.performanceDropRatio) {
+    return { direction: 'down', label: 'パフォーマンス低下', changePct: change, detail: `直近の推定1RMが基準比 ${g(change)}%` };
+  }
+  return {
+    direction: 'flat',
+    label: '横ばい',
+    changePct: change,
+    detail: `直近の推定1RMは基準比 ${change > 0 ? '+' : ''}${g(change)}%`,
+  };
+}
+
+function muscleReport(state, records, muscle, today, rules) {
+  const week = windowMetrics(records, muscle, today - 6, today);
+  const prev = windowMetrics(records, muscle, today - 13, today - 7);
+  const avg4 = averageMetrics(records, muscle, today, 4);
+  const target = targetFor(state, muscle);
+  const config = (state.muscles || {})[muscle] || {};
+  let priority = config.priority || 'normal';
+  if (!PRIORITIES[priority]) priority = 'normal';
+
+  return {
+    key: muscle,
+    label: MUSCLE_LABELS[muscle] || muscle,
+    priority,
+    priorityLabel: PRIORITIES[priority].label,
+    target,
+    week,
+    prevWeek: prev,
+    avg4w: avg4,
+    deltaHardSets: r1(week.hardSets - prev.hardSets),
+    status: volumeStatus(week.hardSets, target),
+    daysSinceLast: daysSinceLast(records, muscle, today),
+    trend: performanceTrend(records, muscle, today, rules),
+  };
+}
+
+function allMuscleReports(state, records, today, rules) {
+  return MUSCLE_KEYS.map((key) => muscleReport(state, records, key, today, rules));
+}
+
+function weeklySeries(records, muscle, today, weeks = 8) {
+  const series = [];
+  for (let index = weeks - 1; index >= 0; index -= 1) {
+    const end = today - 7 * index;
+    const start = end - 6;
+    const metrics = windowMetrics(records, muscle, start, end);
+    series.push({
+      weekStart: fromDay(start),
+      weekEnd: fromDay(end),
+      hardSets: metrics.hardSets,
+      effectiveSets: metrics.effectiveSets,
+      tonnage: metrics.tonnage,
+    });
+  }
+  return series;
+}
+
+function e1rmSeries(records, muscle, today, days = 84) {
+  const start = today - days;
+  const grouped = new Map();
+  records.forEach((rec) => {
+    if ((rec.muscleFractions[muscle] || 0) < 1.0) return;
+    if (rec.category === 'prep' || rec.e1rm <= 0 || rec.day < start || rec.day > today) return;
+    const key = `${rec.day}:${rec.exerciseId}`;
+    const current = grouped.get(key);
+    if (!current || rec.e1rm > current.e1rm) {
+      grouped.set(key, {
+        date: rec.date,
+        exerciseId: rec.exerciseId,
+        exerciseName: rec.exerciseName,
+        e1rm: rec.e1rm,
+        weight: rec.weight,
+        reps: rec.reps,
+        rir: rec.rir,
+      });
+    }
+  });
+  return [...grouped.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function topRepsSeries(records, exerciseId, today, days = 84) {
+  const start = today - days;
+  const grouped = new Map();
+  records.forEach((rec) => {
+    if (rec.exerciseId !== exerciseId || rec.category === 'prep') return;
+    if (rec.day < start || rec.day > today) return;
+    const key = `${rec.day}:${rec.weight}`;
+    const current = grouped.get(key);
+    if (!current || rec.reps > current.reps) {
+      grouped.set(key, { date: rec.date, weight: rec.weight, reps: rec.reps, rir: rec.rir, e1rm: rec.e1rm });
+    }
+  });
+  return [...grouped.values()].sort((a, b) => a.date.localeCompare(b.date) || a.weight - b.weight);
+}
+
+// =====================================================================
+// progression.py — 漸進的過負荷
+// =====================================================================
+
+const DECISION_LABELS = {
+  start: '初回・記録待ち',
+  increase_load: '重量を上げる',
+  technical_hold: '同重量で技術的成功を狙う',
+  add_reps: 'レップを伸ばす',
+  hold: '重量維持',
+  add_set: 'セット数を増やす',
+  deload: '重量を下げて立て直す',
+};
+
+function exerciseDefaults(exercise, rules) {
+  const isLower = !!exercise.lower;
+  const stepDefault = isLower ? rules.loadStepLowerKg : rules.loadStepUpperKg;
+  return {
+    repMin: Number(exercise.targetRepMin ?? 8),
+    repMax: Number(exercise.targetRepMax ?? 12),
+    sets: Math.trunc(Number(exercise.targetSets ?? 3)),
+    rirMin: Number(exercise.targetRirMin ?? 1),
+    rirMax: Number(exercise.targetRirMax ?? 3),
+    step: Number(exercise.weightStep ?? stepDefault),
+  };
+}
+
+function roundToStep(weight, step) {
+  if (step <= 0) return r1(weight);
+  return r2(Math.round(weight / step) * step);
+}
+
+function sessionsForExercise(records, exerciseId) {
+  const grouped = new Map();
+  records.forEach((rec) => {
+    if (rec.exerciseId !== exerciseId || rec.category === 'prep') return;
+    const key = `${rec.day}:${rec.sessionId}`;
+    if (!grouped.has(key)) grouped.set(key, { day: rec.day, sessionId: rec.sessionId, items: [] });
+    grouped.get(key).items.push(rec);
+  });
+
+  return [...grouped.values()]
+    .sort((a, b) => a.day - b.day)
+    .map(({ day, sessionId, items }) => {
+      const weights = items.map((item) => item.weight);
+      // 最も多く使われた重量（同数なら重い方）をワーキングウェイトとする
+      let workingWeight = 0;
+      let bestCount = -1;
+      [...new Set(weights)].forEach((w) => {
+        const count = weights.filter((x) => x === w).length;
+        if (count > bestCount || (count === bestCount && w > workingWeight)) {
+          bestCount = count; workingWeight = w;
+        }
+      });
+      const working = items.filter((item) => item.weight === workingWeight);
+      return {
+        day,
+        date: fromDay(day),
+        sessionId,
+        sets: items,
+        workingWeight,
+        workingSets: working.length ? working : items,
+        hardSets: items.filter((item) => item.category === 'hard').length,
+        subSets: items.filter((item) => item.category === 'sub').length,
+        totalReps: items.reduce((sum, item) => sum + item.reps, 0),
+        tonnage: items.reduce((sum, item) => sum + item.tonnage, 0),
+        bestE1rm: items.reduce((best, item) => Math.max(best, item.e1rm), 0),
+        formBreakdown: items.some((item) => item.formBreakdown),
+      };
+    });
+}
+
+function describeSets(items) {
+  return items.map((item) => `${g(item.weight)}kg × ${g(item.reps)}回 RIR${g(item.rir)}`
+    + (item.formBreakdown ? '（フォーム破綻）' : ''));
+}
+
+function detectStall(summaries, rules) {
+  const window = rules.stallSessions;
+  if (summaries.length < window) {
+    return { stalled: false, reason: '判定に必要なセッション数が不足しています' };
+  }
+  const recent = summaries.slice(-window);
+  const bestFirst = recent[0].bestE1rm;
+  const bestLast = Math.max(...recent.map((item) => item.bestE1rm));
+  const tonnageFirst = recent[0].tonnage;
+  const tonnageLast = Math.max(...recent.map((item) => item.tonnage));
+
+  if (bestLast <= bestFirst * 1.005 && tonnageLast <= tonnageFirst * 1.02) {
+    return {
+      stalled: true,
+      reason: `直近${window}セッションで推定1RM・総ボリュームがいずれも伸びていません`,
+      options: [
+        '同重量でセット数を1つ増やす（ボリュームでの進歩）',
+        'レップ範囲を少し高い側にずらす',
+        '1〜2セッション重量を10%ほど下げて技術と回復を整える',
+        'その筋群の週間セット数と回復日数を確認する',
+      ],
+    };
+  }
+  return { stalled: false, reason: '推定1RMまたは総ボリュームが伸びています' };
+}
+
+function evaluateExercise(exercise, records, today, rules, muscleStatus = null) {
+  const config = exerciseDefaults(exercise, rules);
+  const summaries = sessionsForExercise(records, exercise.id);
+  const targets = exerciseMuscles(exercise, rules);
+  let primary = (targets.find((t) => t.fraction >= 1.0) || {}).muscle;
+  if (primary === undefined && targets.length) primary = targets[0].muscle;
+
+  const base = {
+    id: exercise.id,
+    name: exercise.name || '',
+    muscles: targets,
+    primaryMuscle: primary ?? null,
+    target: {
+      repMin: config.repMin,
+      repMax: config.repMax,
+      sets: config.sets,
+      rirMin: config.rirMin,
+      rirMax: config.rirMax,
+      step: config.step,
+    },
+    history: summaries.slice(-8).map((item) => ({
+      date: item.date,
+      workingWeight: item.workingWeight,
+      hardSets: item.hardSets,
+      tonnage: r0(item.tonnage),
+      bestE1rm: item.bestE1rm,
+    })),
+  };
+
+  if (summaries.length === 0) {
+    return {
+      ...base,
+      lastSession: null,
+      decision: {
+        code: 'start',
+        label: DECISION_LABELS.start,
+        reason: 'この種目の記録がまだありません。まず1回記録してください',
+        notes: [],
+      },
+      next: {
+        weight: Number(exercise.currentWeight || 0),
+        repMin: config.repMin,
+        repMax: config.repMax,
+        sets: config.sets,
+        rirMin: config.rirMin,
+        rirMax: config.rirMax,
+      },
+      alternative: null,
+      stall: { stalled: false, reason: '記録なし' },
+      bestE1rm: 0.0,
+    };
+  }
+
+  const last = summaries[summaries.length - 1];
+  const working = last.workingSets;
+  const weight = last.workingWeight;
+  const reps = working.map((item) => item.reps);
+  const minReps = Math.min(...reps);
+  const meanReps = reps.reduce((a, b) => a + b, 0) / reps.length;
+  const achievedTop = reps.every((r) => r >= config.repMax);
+  const belowRirFloor = working.some((item) => item.rir < config.rirMin);
+  const formBreakdown = working.some((item) => item.formBreakdown);
+  const dropoff = reps.length > 1 ? reps[0] - reps[reps.length - 1] : 0;
+  const hardCount = working.filter((item) => item.category === 'hard').length;
+  const allSoft = working.every((item) => item.category !== 'hard');
+
+  const notes = [];
+  if (allSoft) notes.push('前回はRIR4以上のセットのみでした（ハードセットとしては数えていません）');
+  if (working.length < config.sets) notes.push(`前回のセット数(${working.length})が目標(${config.sets})より少ない状態です`);
+  if (dropoff >= 4) notes.push(`セット間のレップ低下が大きめです（${g(reps[0])}→${g(reps[reps.length - 1])}）`);
+
+  let decision;
+  let nextPlan;
+
+  if (achievedTop && !formBreakdown && !belowRirFloor && !allSoft) {
+    const newWeight = roundToStep(weight + config.step, config.step);
+    decision = {
+      code: 'increase_load',
+      label: DECISION_LABELS.increase_load,
+      reason: `前回 ${g(weight)}kg で全セット目標上限(${g(config.repMax)}回)を達成し、RIRも目標下限(${g(config.rirMin)})を下回っていません`,
+      notes,
+    };
+    nextPlan = {
+      weight: newWeight,
+      repMin: config.repMin,
+      repMax: config.repMax,
+      sets: config.sets,
+      rirMin: config.rirMin,
+      rirMax: config.rirMax,
+    };
+  } else if (achievedTop && (formBreakdown || belowRirFloor)) {
+    const cause = [];
+    if (belowRirFloor) cause.push(`RIRが目標下限(${g(config.rirMin)})を下回った`);
+    if (formBreakdown) cause.push('フォーム破綻の記録がある');
+    decision = {
+      code: 'technical_hold',
+      label: DECISION_LABELS.technical_hold,
+      reason: `レップ目標は達成していますが、${cause.join('・')}ため、単純な成功とは扱いません。同重量で技術的に成立させることを次回の目標にします`,
+      notes: [...notes, '重量の進歩より、同じ重量をRIR管理内で扱えるかを優先します'],
+    };
+    nextPlan = {
+      weight,
+      repMin: config.repMin,
+      repMax: config.repMax,
+      sets: config.sets,
+      rirMin: Math.max(config.rirMin, 1),
+      rirMax: config.rirMax,
+    };
+  } else if (minReps >= config.repMin) {
+    decision = {
+      code: 'add_reps',
+      label: DECISION_LABELS.add_reps,
+      reason: `前回は ${g(weight)}kg で ${g(minReps)}〜${g(Math.max(...reps))}回。目標範囲内なので重量は維持し、各セット+1回を狙います`,
+      notes,
+    };
+    nextPlan = {
+      weight,
+      repMin: Math.min(config.repMax, minReps + 1),
+      repMax: config.repMax,
+      sets: config.sets,
+      rirMin: config.rirMin,
+      rirMax: config.rirMax,
+    };
+  } else {
+    const previous = summaries.length >= 2 ? summaries[summaries.length - 2] : null;
+    const previousFailed = !!previous
+      && previous.workingWeight >= weight
+      && Math.min(...previous.workingSets.map((item) => item.reps)) < config.repMin;
+    if (previousFailed) {
+      const newWeight = roundToStep(weight * rules.deloadRatio, config.step);
+      decision = {
+        code: 'deload',
+        label: DECISION_LABELS.deload,
+        reason: `2セッション連続で目標下限(${g(config.repMin)}回)に届いていません。重量を ${g(newWeight)}kg に調整して再度積み上げます`,
+        notes: [...notes, '低下が疲労由来か、単発の不調かは回復状況も併せて確認してください'],
+      };
+      nextPlan = {
+        weight: newWeight,
+        repMin: config.repMin,
+        repMax: config.repMax,
+        sets: config.sets,
+        rirMin: config.rirMin,
+        rirMax: config.rirMax,
+      };
+    } else {
+      decision = {
+        code: 'hold',
+        label: DECISION_LABELS.hold,
+        reason: `前回は ${g(weight)}kg で最少 ${g(minReps)}回。目標下限(${g(config.repMin)}回)に届いていないため重量は据え置きます`,
+        notes,
+      };
+      nextPlan = {
+        weight,
+        repMin: config.repMin,
+        repMax: config.repMax,
+        sets: config.sets,
+        rirMin: config.rirMin,
+        rirMax: config.rirMax,
+      };
+    }
+  }
+
+  const stall = detectStall(summaries, rules);
+
+  // 重量以外の進歩（ボリュームでの進歩）を必ず選択肢として出す
+  let alternative = null;
+  const statusLevel = (muscleStatus || {}).level;
+  if (['add_reps', 'hold', 'technical_hold'].includes(decision.code) && statusLevel === 'under') {
+    alternative = {
+      code: 'add_set',
+      label: DECISION_LABELS.add_set,
+      reason: `対象筋群の週間ハードセットが目標範囲を下回っています。重量ではなくセット数(${config.sets}→${config.sets + 1})で進歩させる選択肢もあります`,
+    };
+  } else if (stall.stalled && statusLevel !== 'over') {
+    alternative = {
+      code: 'add_set',
+      label: DECISION_LABELS.add_set,
+      reason: '停滞シグナルが出ています。1セット追加してボリュームを変えるのも選択肢です',
+    };
+  }
+
+  return {
+    ...base,
+    lastSession: {
+      date: last.date,
+      daysAgo: today - last.day,
+      workingWeight: weight,
+      setLines: describeSets(last.sets),
+      hardSets: last.hardSets,
+      subSets: last.subSets,
+      tonnage: r0(last.tonnage),
+      bestE1rm: last.bestE1rm,
+      minReps,
+      meanReps: r1(meanReps),
+      achievedTop,
+      belowRirFloor,
+      formBreakdown,
+      hardCount,
+    },
+    decision,
+    next: nextPlan,
+    alternative,
+    stall,
+    bestE1rm: summaries.reduce((best, item) => Math.max(best, item.bestE1rm), 0),
+  };
+}
+
+function evaluateAll(state, records, today, rules, muscleStatuses = {}) {
+  return (state.exercises || [])
+    .filter((exercise) => exercise && exercise.id)
+    .map((exercise) => {
+      const targets = exerciseMuscles(exercise, rules);
+      const primary = (targets.find((t) => t.fraction >= 1.0) || {}).muscle;
+      return evaluateExercise(exercise, records, today, rules, muscleStatuses[primary] || null);
+    });
+}
+
+// =====================================================================
+// fatigue.py — 疲労管理シグナル（断定しない）
+// =====================================================================
+
+const signal = (level, code, message, muscle = null) => ({ level, code, message, muscle });
+
+function volumeSignals(muscleReports, rules) {
+  const signals = [];
+  muscleReports.forEach((report) => {
+    const week = report.week.hardSets;
+    const prev = report.prevWeek.hardSets;
+    const avg = report.avg4w.hardSets;
+    const label = report.label;
+
+    if (prev > 0 && week >= prev * rules.volumeSpikeRatio) {
+      const increase = r0((week / prev - 1) * 100);
+      signals.push(signal('watch', 'volume_increase',
+        `${label}: 週間ハードセットが前週比 +${increase}%（${g(prev)} → ${g(week)}）と増加しています`, report.key));
+    }
+    if (avg > 0 && week <= avg * 0.6 && week > 0) {
+      signals.push(signal('info', 'volume_drop',
+        `${label}: 今週のハードセットが4週平均(${g(avg)})を下回っています（${g(week)}）`, report.key));
+    }
+    if (report.status.level === 'over' && prev > report.target.max) {
+      signals.push(signal('watch', 'volume_over_streak',
+        `${label}: 2週続けて目標範囲の上限を超えています。回復状況を確認してください`, report.key));
+    }
+  });
+  return signals;
+}
+
+function performanceSignals(muscleReports) {
+  const signals = [];
+  muscleReports.forEach((report) => {
+    const trend = report.trend;
+    if (trend.direction === 'down') {
+      signals.push(signal('watch', 'performance_down',
+        `${report.label}: 直近のパフォーマンスが基準比 ${g(trend.changePct)}% です`, report.key));
+    } else if (trend.direction === 'up') {
+      signals.push(signal('info', 'performance_up',
+        `${report.label}: 直近のパフォーマンスが基準比 +${g(trend.changePct)}% です`, report.key));
+    }
+  });
+  return signals;
+}
+
+function intensitySignals(records, today) {
+  const start = today - 6;
+  let totalZero = 0;
+  let totalHard = 0;
+  let formBreaks = 0;
+
+  records.forEach((rec) => {
+    if (rec.day < start || rec.day > today || rec.category === 'prep') return;
+    totalHard += 1;
+    if (rec.formBreakdown) formBreaks += 1;
+    if (rec.rir <= 0) totalZero += 1;
+  });
+
+  const signals = [];
+  if (totalHard >= 6 && totalZero / totalHard >= 0.5) {
+    signals.push(signal('watch', 'high_intensity_streak',
+      `過去7日のセットのうち ${totalZero}/${totalHard} が RIR0 でした。限界セットが連続しています`));
+  }
+  if (formBreaks >= 3) {
+    signals.push(signal('watch', 'form_breakdown_streak',
+      `過去7日でフォーム破綻の記録が ${formBreaks} セットあります`));
+  }
+  return signals;
+}
+
+function frequencySignals(muscleReports, rules) {
+  const signals = [];
+  muscleReports.forEach((report) => {
+    const days = report.daysSinceLast;
+    if (days === null) {
+      if (report.priority === 'high') {
+        signals.push(signal('info', 'never_trained', `${report.label}（最優先設定）はまだ記録がありません`, report.key));
+      }
+      return;
+    }
+    if (days >= 10 && report.target.min > 0) {
+      signals.push(signal('info', 'long_gap', `${report.label}: 前回トレーニングから ${days} 日経過しています`, report.key));
+    } else if (days < rules.recoveryHintDays && report.week.hardSets > 0) {
+      signals.push(signal('info', 'short_gap', `${report.label}: 前回から ${days} 日です（回復状況と相談してください）`, report.key));
+    }
+  });
+  return signals;
+}
+
+function collectSignals(records, muscleReports, today, rules) {
+  const signals = [
+    ...volumeSignals(muscleReports, rules),
+    ...performanceSignals(muscleReports),
+    ...intensitySignals(records, today),
+    ...frequencySignals(muscleReports, rules),
+  ];
+  const order = { watch: 0, info: 1 };
+  return signals
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => (order[a.item.level] ?? 2) - (order[b.item.level] ?? 2) || a.index - b.index)
+    .map(({ item }) => item);
+}
+
+// =====================================================================
+// planner.py — 今日やるべきこと
+// =====================================================================
+
+function readinessFactor(days) {
+  if (days === null || days === undefined) return [1.2, 'まだ記録がありません'];
+  if (days <= 0) return [0.15, '今日すでに実施済みです'];
+  if (days === 1) return [0.6, '前回から1日です'];
+  if (days === 2) return [1.0, '前回から2日です'];
+  if (days <= 4) return [1.15, `前回から${days}日です`];
+  return [1.25, `前回から${days}日空いています`];
+}
+
+function focusCount(daysPerWeek) {
+  if (daysPerWeek >= 5) return 2;
+  if (daysPerWeek >= 3) return 3;
+  return 4;
+}
+
+function rankMuscles(muscleReports) {
+  const ranked = [];
+  muscleReports.forEach((report) => {
+    const target = report.target;
+    if (target.max <= 0) return;
+    const midpoint = (target.min + target.max) / 2;
+    const done = report.week.hardSets;
+    const deficit = midpoint - done;
+    const priorityWeight = PRIORITIES[report.priority].weight;
+    const [readiness, readinessNote] = readinessFactor(report.daysSinceLast);
+    let score = deficit * priorityWeight * readiness;
+    if (report.status.level === 'over') score -= 2.0;
+    if (report.trend.direction === 'down') score -= 1.0;
+    ranked.push({
+      key: report.key,
+      label: report.label,
+      score: r2(score),
+      deficitToMid: r1(deficit),
+      deficitToMin: r1(Math.max(0, target.min - done)),
+      roomToMax: r1(target.max - done),
+      priority: report.priority,
+      daysSinceLast: report.daysSinceLast,
+      readinessNote,
+      status: report.status,
+      trend: report.trend,
+      week: report.week,
+      target,
+    });
+  });
+  ranked.sort((a, b) => b.score - a.score);
+  return ranked;
+}
+
+function exerciseSortKey(evaluation) {
+  const last = evaluation.lastSession;
+  return [last ? 0 : 1, last ? -last.daysAgo : -999, evaluation.name];
+}
+
+function sessionsThisWeek(records, today) {
+  const start = today - 6;
+  return new Set(records.filter((rec) => rec.day >= start && rec.day <= today).map((rec) => rec.day)).size;
+}
+
+function buildPlan(state, muscleReports, evaluations, records, today, signals) {
+  const profile = state.profile || {};
+  const daysPerWeek = Math.trunc(Number(profile.daysPerWeek || 4));
+  const sessionsLeft = Math.max(1, daysPerWeek - sessionsThisWeek(records, today));
+
+  const ranked = rankMuscles(muscleReports);
+  const slots = focusCount(daysPerWeek);
+  const candidates = ranked.filter((item) => item.score > 0);
+  let focus = candidates.slice(0, slots);
+
+  const notes = [];
+  let restSuggested = false;
+  if (focus.length === 0) {
+    restSuggested = true;
+    notes.push('すべての筋群が目標範囲に達しているか、直近で刺激済みです。軽い日・休養日にする選択肢があります');
+    focus = ranked.slice(0, 1);
+  }
+
+  const doneToday = new Set(records.filter((rec) => rec.day === today && rec.category !== 'prep')
+    .map((rec) => rec.exerciseId));
+
+  const items = [];
+  const projected = {};
+
+  focus.forEach((muscle) => {
+    const options = evaluations.filter((item) => item.primaryMuscle === muscle.key && !doneToday.has(item.id));
+    if (options.length === 0) {
+      notes.push(`${muscle.label}: 対象種目が登録されていません（設定から追加できます）`);
+      return;
+    }
+    options.sort((a, b) => {
+      const ka = exerciseSortKey(a);
+      const kb = exerciseSortKey(b);
+      return ka[0] - kb[0] || ka[1] - kb[1] || String(ka[2]).localeCompare(String(kb[2]));
+    });
+
+    const maxExercises = muscle.priority === 'high' ? 3 : 2;
+    const need = muscle.deficitToMid;
+    const count = Math.max(1, Math.min(maxExercises, Math.ceil(Math.max(need, 1) / 3)));
+    const chosen = options.slice(0, count);
+
+    let plannedSets = 0;
+    chosen.forEach((evaluation) => {
+      const plan = { ...evaluation.next };
+      const room = muscle.roomToMax - plannedSets;
+      if (room < plan.sets) {
+        plan.sets = room >= 1 ? Math.max(1, Math.trunc(room)) : 1;
+        notes.push(`${muscle.label}: 目標範囲の上限に近いため、セット数を控えめに提案しています`);
+      }
+      plannedSets += plan.sets;
+      items.push({
+        exerciseId: evaluation.id,
+        name: evaluation.name,
+        muscle: muscle.key,
+        muscleLabel: muscle.label,
+        ...plan,
+        decisionCode: evaluation.decision.code,
+        decisionLabel: evaluation.decision.label,
+        reason: evaluation.decision.reason,
+        alternative: evaluation.alternative || null,
+        lastSession: evaluation.lastSession || null,
+      });
+    });
+
+    projected[muscle.key] = {
+      label: muscle.label,
+      before: muscle.week.hardSets,
+      after: r1(muscle.week.hardSets + plannedSets),
+      target: muscle.target,
+    };
+  });
+
+  const watch = signals.filter((s) => s.level === 'watch');
+  if (watch.length) {
+    notes.push('注意して見たいシグナルがあります: ' + watch.slice(0, 2).map((s) => s.message).join(' / '));
+  }
+
+  return {
+    date: fromDay(today),
+    restSuggested,
+    sessionsLeftThisWeek: sessionsLeft,
+    focus: focus.map((item) => ({
+      muscle: item.key,
+      label: item.label,
+      priority: item.priority,
+      reason: `週間ハードセット ${g(item.week.hardSets)} / 目標 ${g(item.target.min)}〜${g(item.target.max)}・${item.readinessNote}`,
+    })),
+    items,
+    projected,
+    notes,
+    ranking: ranked,
+  };
+}
+
+// =====================================================================
+// analyze.py — 入口
+// =====================================================================
+
+function analyze(state, todayValue = null) {
+  const rules = mergeRules((state.settings || {}).rules);
+  const today = toDay(todayValue) ?? toDay(new Date().toISOString().slice(0, 10));
+
+  const records = flattenSets(state, rules);
+  const muscleReports = allMuscleReports(state, records, today, rules);
+  const statuses = Object.fromEntries(muscleReports.map((report) => [report.key, report.status]));
+  const evaluations = evaluateAll(state, records, today, rules, statuses);
+  const signals = collectSignals(records, muscleReports, today, rules);
+  const plan = buildPlan(state, muscleReports, evaluations, records, today, signals);
+
+  return {
+    today: fromDay(today),
+    rules,
+    summary: buildSummary(records, muscleReports, today),
+    muscles: muscleReports,
+    exercises: evaluations,
+    signals,
+    plan,
+    charts: buildCharts(records, evaluations, today),
+  };
+}
+
+function buildSummary(records, muscleReports, today) {
+  const weekStart = today - 6;
+  const weekRecords = records.filter((rec) => rec.day >= weekStart && rec.day <= today);
+  const proximity = weekRecords.filter((rec) => rec.category !== 'prep').map((rec) => rec.proximity);
+
+  return {
+    weekSessions: new Set(weekRecords.map((rec) => rec.day)).size,
+    weekHardSets: weekRecords.filter((rec) => rec.category === 'hard').length,
+    weekSubSets: weekRecords.filter((rec) => rec.category === 'sub').length,
+    weekPrepSets: weekRecords.filter((rec) => rec.category === 'prep').length,
+    weekTonnage: r0(weekRecords.reduce((sum, rec) => sum + rec.tonnage, 0)),
+    avgProximity: proximity.length ? r2(proximity.reduce((a, b) => a + b, 0) / proximity.length) : null,
+    musclesInRange: muscleReports.filter((m) => m.status.level === 'in_range').length,
+    musclesUnder: muscleReports.filter((m) => m.status.level === 'under').length,
+    musclesOver: muscleReports.filter((m) => m.status.level === 'over').length,
+    totalSetsLogged: records.length,
+    trainedToday: records.some((rec) => rec.day === today),
+  };
+}
+
+function buildCharts(records, evaluations, today) {
+  const weeklyByMuscle = {};
+  const e1rmByMuscle = {};
+  MUSCLE_KEYS.forEach((key) => {
+    weeklyByMuscle[key] = weeklySeries(records, key, today, 8);
+    e1rmByMuscle[key] = e1rmSeries(records, key, today);
+  });
+  const topRepsByExercise = {};
+  evaluations.forEach((item) => { topRepsByExercise[item.id] = topRepsSeries(records, item.id, today); });
+  return { weeklyByMuscle, e1rmByMuscle, topRepsByExercise };
+}
+
+function bootstrapPayload() {
+  return {
+    muscles: MUSCLES,
+    priorities: Object.entries(PRIORITIES).map(([key, value]) => ({ key, label: value.label })),
+    defaultTargets: DEFAULT_TARGETS,
+    defaultRules: DEFAULT_RULES,
+    exerciseLibrary: EXERCISE_LIBRARY,
+  };
+}
+
+// =====================================================================
+// demo.py — デモデータ（動作確認用。実データではない）
+// =====================================================================
+
+const DEMO_PLAN = {
+  upper_a: ['ベンチプレス', 'ラットプルダウン', 'ショルダープレス', 'バーベルカール', 'ケーブルプレスダウン'],
+  lower_a: ['バックスクワット', 'ルーマニアンデッドリフト', 'レッグカール', 'カーフレイズ'],
+  upper_b: ['インクラインダンベルプレス', 'バーベルロウ', 'サイドレイズ', 'インクラインダンベルカール', 'スカルクラッシャー'],
+  lower_b: ['レッグプレス', 'ヒップスラスト', 'レッグエクステンション', 'カーフレイズ'],
+};
+
+const DEMO_START_WEIGHT = {
+  'ベンチプレス': 75, 'インクラインダンベルプレス': 26, 'ラットプルダウン': 60, 'バーベルロウ': 60,
+  'ショルダープレス': 40, 'サイドレイズ': 10, 'バーベルカール': 30, 'インクラインダンベルカール': 12,
+  'ケーブルプレスダウン': 30, 'スカルクラッシャー': 25, 'バックスクワット': 95, 'レッグプレス': 150,
+  'レッグエクステンション': 50, 'ルーマニアンデッドリフト': 90, 'レッグカール': 45,
+  'ヒップスラスト': 100, 'カーフレイズ': 60,
+};
+
+/** 再現性のある簡易乱数（線形合同法）。 */
+function makeRng(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value = (value * 1664525 + 1013904223) >>> 0;
+    return value / 4294967296;
+  };
+}
+
+function buildDemoState(todayISO, weeks = 6) {
+  const today = toDay(todayISO) ?? toDay(new Date().toISOString().slice(0, 10));
+  const rng = makeRng(20260908);
+  const pick = (list) => list[Math.floor(rng() * list.length)];
+
+  const library = Object.fromEntries(EXERCISE_LIBRARY.map((item) => [item.name, item]));
+  const usedNames = [...new Set(Object.values(DEMO_PLAN).flat())].sort();
+
+  const exercises = usedNames.map((name, index) => {
+    const template = library[name];
+    return {
+      id: `ex${index + 1}`,
+      name,
+      muscles: template.muscles,
+      lower: template.lower,
+      targetRepMin: 8,
+      targetRepMax: 12,
+      targetSets: 3,
+      targetRirMin: 1,
+      targetRirMax: 3,
+      weightStep: template.lower ? 5 : 2.5,
+      currentWeight: DEMO_START_WEIGHT[name],
+    };
+  });
+  const ids = Object.fromEntries(exercises.map((ex) => [ex.name, ex.id]));
+
+  const weights = { ...DEMO_START_WEIGHT };
+  const sessions = [];
+  const dayCycle = ['upper_a', 'lower_a', 'upper_b', 'lower_b'];
+  const offsets = [0, 1, 3, 5];
+
+  for (let weekIndex = weeks - 1; weekIndex >= 0; weekIndex -= 1) {
+    const weekEnd = today - 7 * weekIndex;
+    const weekStart = weekEnd - 6;
+    offsets.forEach((offset, slot) => {
+      const sessionDay = weekStart + offset;
+      if (sessionDay > today) return;
+      const dayKey = dayCycle[slot % dayCycle.length];
+      const sets = [];
+      DEMO_PLAN[dayKey].forEach((name) => {
+        const weight = weights[name];
+        const baseReps = pick([12, 11, 10, 12]);
+        for (let setIndex = 0; setIndex < 3; setIndex += 1) {
+          const reps = Math.max(5, baseReps - setIndex - pick([0, 0, 1]));
+          const rir = Math.max(0, Math.min(4, 3 - setIndex - pick([0, 1])));
+          sets.push({
+            exerciseId: ids[name],
+            weight,
+            reps,
+            rir,
+            formBreakdown: rir === 0 && rng() < 0.12,
+          });
+        }
+        if (baseReps >= 12 && rng() < 0.55) {
+          weights[name] = r1(weight + (library[name].lower ? 5 : 2.5));
+        }
+      });
+      sessions.push({ id: `s-${fromDay(sessionDay)}-${slot}`, date: fromDay(sessionDay), sets });
+    });
+  }
+
+  exercises.forEach((exercise) => { exercise.currentWeight = weights[exercise.name]; });
+
+  const priorities = { chest: 'high', back: 'high', shoulders: 'normal', calves: 'low' };
+  const muscles = {};
+  MUSCLE_KEYS.forEach((key) => {
+    muscles[key] = {
+      priority: priorities[key] || 'normal',
+      targetMin: DEFAULT_TARGETS[key].min,
+      targetMax: DEFAULT_TARGETS[key].max,
+    };
+  });
+
+  return {
+    version: 1,
+    profile: { bodyweightKg: 74, trainingYears: 4, daysPerWeek: 4, goal: 'hypertrophy', unit: 'kg' },
+    muscles,
+    exercises,
+    sessions,
+    settings: { rules: {} },
+  };
+}
+return { DECISION_LABELS, DEFAULT_RULES, DEFAULT_TARGETS, EXERCISE_LIBRARY, MUSCLES, MUSCLE_KEYS, MUSCLE_LABELS, PRIORITIES, allMuscleReports, analyze, averageMetrics, bootstrapPayload, buildDemoState, buildPlan, classifySet, collectSignals, daysSinceLast, detectStall, e1rmReliability, e1rmSeries, estimated1rm, evaluateAll, evaluateExercise, exerciseDefaults, exerciseMuscles, flattenSets, frequencySignals, fromDay, intensitySignals, mergeRules, muscleReport, performanceSignals, performanceTrend, rankMuscles, roundToStep, sessionsForExercise, targetFor, toDay, topRepsSeries, volumeSignals, volumeStatus, weeklySeries, windowMetrics };
+})();
+
+// ===== js/util.js ==================================================
+const util = (() => {
+// DOM 生成と表示整形の小道具。
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  Object.entries(attrs).forEach(([key, value]) => {
+    if (value === null || value === undefined || value === false) return;
+    if (key === 'class') node.className = value;
+    else if (key === 'text') node.textContent = value;
+    else if (key === 'html') node.innerHTML = value;
+    else if (key.startsWith('on') && typeof value === 'function') {
+      node.addEventListener(key.slice(2).toLowerCase(), value);
+    } else if (key === 'dataset') {
+      Object.entries(value).forEach(([k, v]) => { node.dataset[k] = v; });
+    } else node.setAttribute(key, value);
+  });
+  (Array.isArray(children) ? children : [children]).forEach((child) => {
+    if (child === null || child === undefined || child === false) return;
+    node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+  });
+  return node;
+}
+
+function clear(node) {
+  while (node.firstChild) node.removeChild(node.firstChild);
+  return node;
+}
+
+function num(value, digits = 1) {
+  if (value === null || value === undefined) return '—';
+  const rounded = Number(value);
+  if (Number.isNaN(rounded)) return '—';
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(digits).replace(/\.0$/, '');
+}
+
+function signed(value) {
+  if (value === null || value === undefined) return '—';
+  const n = Number(value);
+  if (n === 0) return '±0';
+  return `${n > 0 ? '+' : ''}${num(n)}`;
+}
+
+function statusPillClass(level) {
+  return { under: 'pill--warn', in_range: 'pill--ok', over: 'pill--over' }[level] || 'pill--muted';
+}
+
+function trendMark(direction) {
+  return { up: '↑', down: '↓', flat: '→', unknown: '·' }[direction] || '·';
+}
+
+let toastTimer = null;
+function toast(message) {
+  const node = document.getElementById('toast');
+  node.textContent = message;
+  node.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { node.hidden = true; }, 2200);
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return `${Number(m)}/${Number(d)}`;
+}
+
+function daysAgoLabel(days) {
+  if (days === null || days === undefined) return '記録なし';
+  if (days === 0) return '今日';
+  if (days === 1) return '昨日';
+  return `${days}日前`;
+}
+return { clear, daysAgoLabel, el, formatDate, num, signed, statusPillClass, toast, trendMark };
+})();
+const { el, clear, num, signed, statusPillClass, trendMark, toast, formatDate, daysAgoLabel } = util;
+
+// ===== js/store.js =================================================
+const store = (() => {
+// localStorage に保存する状態の管理。
+// サーバは状態を持たないので、ここが唯一の永続層（MVPではDB不要）。
+
+const KEY = 'hypertrophy-mvp-state-v1';
+
+let state = null;
+let master = null;           // /api/bootstrap のマスタデータ
+const listeners = new Set();
+
+function setMaster(payload) {
+  master = payload;
+}
+function getMaster() {
+  return master;
+}
+
+function defaultState() {
+  const muscles = {};
+  (master?.muscles || []).forEach((m) => {
+    const target = master.defaultTargets[m.key] || { min: 8, max: 14 };
+    muscles[m.key] = { priority: 'normal', targetMin: target.min, targetMax: target.max };
+  });
+  return {
+    version: 1,
+    createdAt: new Date().toISOString(),
+    profile: {
+      bodyweightKg: 70,
+      trainingYears: 1,
+      daysPerWeek: 4,
+      goal: 'hypertrophy',
+      unit: 'kg',
+    },
+    muscles,
+    exercises: [],
+    sessions: [],
+    settings: { rules: {} },
+    onboarded: false,
+  };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch (err) {
+    console.warn('保存データの読み込みに失敗しました', err);
+  }
+  if (!state) state = defaultState();
+  if (!state.muscles || Object.keys(state.muscles).length === 0) {
+    state.muscles = defaultState().muscles;
+  }
+  return state;
+}
+
+function getState() {
+  return state || load();
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch (err) {
+    console.warn('保存に失敗しました', err);
+  }
+  listeners.forEach((fn) => fn(state));
+}
+
+function update(mutator) {
+  mutator(getState());
+  save();
+}
+
+function replaceState(next) {
+  state = next;
+  save();
+}
+
+function reset() {
+  state = defaultState();
+  save();
+}
+
+function subscribe(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+// --- 記録操作 ---------------------------------------------------------
+
+function todayISO() {
+  const d = new Date();
+  const tz = d.getTimezoneOffset() * 60000;
+  return new Date(d - tz).toISOString().slice(0, 10);
+}
+
+function sessionFor(dateISO, create = false) {
+  const s = getState();
+  let session = s.sessions.find((item) => item.date === dateISO);
+  if (!session && create) {
+    session = { id: `s-${dateISO}-${Math.random().toString(36).slice(2, 7)}`, date: dateISO, sets: [] };
+    s.sessions.push(session);
+  }
+  return session;
+}
+
+function addSet(dateISO, entry) {
+  const session = sessionFor(dateISO, true);
+  session.sets.push({ ...entry, ts: Date.now() });
+  save();
+}
+
+function removeSet(dateISO, index) {
+  const session = sessionFor(dateISO);
+  if (!session) return;
+  session.sets.splice(index, 1);
+  if (session.sets.length === 0) {
+    const s = getState();
+    s.sessions = s.sessions.filter((item) => item.id !== session.id);
+  }
+  save();
+}
+
+function lastSetOf(exerciseId) {
+  const s = getState();
+  const sessions = [...s.sessions].sort((a, b) => (a.date < b.date ? 1 : -1));
+  for (const session of sessions) {
+    for (let i = session.sets.length - 1; i >= 0; i -= 1) {
+      if (session.sets[i].exerciseId === exerciseId) return { ...session.sets[i], date: session.date };
+    }
+  }
+  return null;
+}
+
+function exerciseById(id) {
+  return getState().exercises.find((ex) => ex.id === id) || null;
+}
+
+function addExercise(exercise) {
+  const s = getState();
+  const id = `ex-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  s.exercises.push({
+    id,
+    targetRepMin: 8,
+    targetRepMax: 12,
+    targetSets: 3,
+    targetRirMin: 1,
+    targetRirMax: 3,
+    weightStep: exercise.lower ? 5 : 2.5,
+    currentWeight: 0,
+    ...exercise,
+  });
+  save();
+  return id;
+}
+
+function removeExercise(id) {
+  const s = getState();
+  s.exercises = s.exercises.filter((ex) => ex.id !== id);
+  s.sessions.forEach((session) => {
+    session.sets = session.sets.filter((set) => set.exerciseId !== id);
+  });
+  s.sessions = s.sessions.filter((session) => session.sets.length > 0);
+  save();
+}
+return { addExercise, addSet, defaultState, exerciseById, getMaster, getState, lastSetOf, load, removeExercise, removeSet, replaceState, reset, save, sessionFor, setMaster, subscribe, todayISO, update };
+})();
+
+// ===== js/api.js (standalone shim) =================================
+const api = (() => {
+// api.js の差し替え: HTTP ではなく、同じページ内のエンジンを直接呼ぶ。
+async function bootstrap() {
+  return engineMod.bootstrapPayload();
+}
+async function analyze(state, today) {
+  return engineMod.analyze(state, today);
+}
+async function demoState(today) {
+  return engineMod.buildDemoState(today);
+}
+return { analyze, bootstrap, demoState };
+})();
+
+// ===== js/charts.js ================================================
+const charts = (() => {
+// 依存ライブラリなしの最小SVGグラフ。
+// 「筋肥大そのもの」ではなく、それを支持するトレーニング指標の推移を描く。
+
+const NS = 'http://www.w3.org/2000/svg';
+
+function svgEl(tag, attrs = {}) {
+  const node = document.createElementNS(NS, tag);
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+  return node;
+}
+
+function frame(width, height) {
+  const svg = svgEl('svg', {
+    viewBox: `0 0 ${width} ${height}`,
+    class: 'chart',
+    role: 'img',
+    preserveAspectRatio: 'xMidYMid meet',
+  });
+  return svg;
+}
+
+function barChart(values, labels, options = {}) {
+  const width = 320;
+  const height = options.height || 120;
+  const padX = 6;
+  const padTop = 10;
+  const padBottom = 18;
+  const svg = frame(width, height);
+  const max = Math.max(options.max || 0, ...values, options.band ? options.band[1] : 0, 1) * 1.15;
+  const plotH = height - padTop - padBottom;
+  const slot = (width - padX * 2) / Math.max(values.length, 1);
+  const barW = Math.min(slot * 0.62, 26);
+
+  if (options.band) {
+    const [lo, hi] = options.band;
+    const yHi = padTop + plotH - (hi / max) * plotH;
+    const yLo = padTop + plotH - (lo / max) * plotH;
+    svg.appendChild(svgEl('rect', {
+      x: padX, y: yHi, width: width - padX * 2, height: Math.max(yLo - yHi, 1),
+      fill: '#24384a', opacity: '0.55', rx: 2,
+    }));
+  }
+
+  values.forEach((value, index) => {
+    const h = Math.max((value / max) * plotH, value > 0 ? 2 : 0);
+    const x = padX + slot * index + (slot - barW) / 2;
+    const y = padTop + plotH - h;
+    let fill = options.color || '#4ade80';
+    if (options.band) {
+      const [lo, hi] = options.band;
+      if (value < lo) fill = '#fbbf24';
+      else if (value > hi) fill = '#f87171';
+    }
+    svg.appendChild(svgEl('rect', { x, y, width: barW, height: h, rx: 3, fill }));
+    if (labels[index]) {
+      const label = svgEl('text', {
+        x: x + barW / 2, y: height - 6, 'text-anchor': 'middle',
+        'font-size': '8', fill: '#93a1b5',
+      });
+      label.textContent = labels[index];
+      svg.appendChild(label);
+    }
+    if (value > 0 && options.showValues !== false) {
+      const text = svgEl('text', {
+        x: x + barW / 2, y: y - 2.5, 'text-anchor': 'middle', 'font-size': '8', fill: '#e9eef5',
+      });
+      text.textContent = Number.isInteger(value) ? value : value.toFixed(1);
+      svg.appendChild(text);
+    }
+  });
+
+  svg.appendChild(svgEl('line', {
+    x1: padX, y1: padTop + plotH, x2: width - padX, y2: padTop + plotH,
+    stroke: '#2b3441', 'stroke-width': '1',
+  }));
+  return svg;
+}
+
+function lineChart(values, labels, options = {}) {
+  const width = 320;
+  const height = options.height || 120;
+  const padX = 10;
+  const padTop = 12;
+  const padBottom = 18;
+  const svg = frame(width, height);
+
+  if (values.length === 0) {
+    const text = svgEl('text', { x: width / 2, y: height / 2, 'text-anchor': 'middle', 'font-size': '10', fill: '#93a1b5' });
+    text.textContent = 'データがありません';
+    svg.appendChild(text);
+    return svg;
+  }
+
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  const span = max - min || Math.max(max * 0.1, 1);
+  const lo = min - span * 0.15;
+  const hi = max + span * 0.15;
+  const plotH = height - padTop - padBottom;
+  const step = values.length > 1 ? (width - padX * 2) / (values.length - 1) : 0;
+  const x = (i) => padX + step * i;
+  const y = (v) => padTop + plotH - ((v - lo) / (hi - lo)) * plotH;
+
+  const points = values.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+  svg.appendChild(svgEl('polyline', {
+    points, fill: 'none', stroke: options.color || '#60a5fa', 'stroke-width': '2',
+    'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+  }));
+
+  values.forEach((v, i) => {
+    svg.appendChild(svgEl('circle', { cx: x(i), cy: y(v), r: '2.6', fill: options.color || '#60a5fa' }));
+  });
+
+  [max, min].forEach((v, idx) => {
+    const text = svgEl('text', {
+      x: width - padX, y: idx === 0 ? padTop : padTop + plotH,
+      'text-anchor': 'end', 'font-size': '8', fill: '#93a1b5',
+    });
+    text.textContent = Number.isInteger(v) ? v : v.toFixed(1);
+    svg.appendChild(text);
+  });
+
+  const showEvery = Math.ceil(labels.length / 6);
+  labels.forEach((label, i) => {
+    if (i % showEvery !== 0 && i !== labels.length - 1) return;
+    const text = svgEl('text', { x: x(i), y: height - 5, 'text-anchor': 'middle', 'font-size': '8', fill: '#93a1b5' });
+    text.textContent = label;
+    svg.appendChild(text);
+  });
+
+  return svg;
+}
+return { barChart, lineChart };
+})();
+const { barChart, lineChart } = charts;
+
+// ===== js/views/today.js ===========================================
+const viewToday = (() => {
+// TODAY: 「今日何をやるべきか」を最上部に置く。
+
+function renderToday(ctx) {
+  const { analysis } = ctx;
+  const root = el('div');
+  if (!analysis) {
+    root.appendChild(el('div', { class: 'card', text: '解析中です…' }));
+    return root;
+  }
+
+  const { plan, summary, muscles, signals } = analysis;
+
+  // --- 週サマリ -------------------------------------------------------
+  root.appendChild(el('div', { class: 'card' }, [
+    el('div', { class: 'card__head' }, [
+      el('div', { class: 'card__title', text: '過去7日間' }),
+      el('div', { class: 'pill', text: `${summary.weekSessions} セッション` }),
+    ]),
+    el('div', { class: 'grid-3' }, [
+      statTile('ハードセット', num(summary.weekHardSets), 'RIR0〜3'),
+      statTile('準ハードセット', num(summary.weekSubSets), 'RIR4以上'),
+      statTile('総ボリューム', `${num(summary.weekTonnage)}`, 'kg×レップ'),
+    ]),
+    el('div', { class: 'hint', text: `目標範囲内の筋群 ${summary.musclesInRange} / 不足 ${summary.musclesUnder} / 上限超え ${summary.musclesOver}` }),
+  ]));
+
+  // --- 今日の処方 -----------------------------------------------------
+  const todayCard = el('div', { class: 'card' });
+  todayCard.appendChild(el('div', { class: 'card__head' }, [
+    el('div', { class: 'card__title', text: 'TODAY — 今日やるべきこと' }),
+    el('div', { class: 'pill pill--info', text: plan.restSuggested ? '軽い日/休養も選択肢' : `${plan.items.length} 種目` }),
+  ]));
+
+  if (plan.focus.length) {
+    todayCard.appendChild(el('div', { class: 'row wrap', style: 'margin-bottom:6px' },
+      plan.focus.map((f) => el('span', { class: 'pill pill--ok', text: `${f.label}` }))));
+    plan.focus.forEach((f) => {
+      todayCard.appendChild(el('div', { class: 'tiny muted', text: `${f.label}: ${f.reason}` }));
+    });
+  }
+
+  if (plan.items.length === 0) {
+    todayCard.appendChild(el('div', { class: 'note', style: 'margin-top:8px', text: '提案できる種目がありません。設定から種目を追加してください。' }));
+  }
+
+  plan.items.forEach((item) => {
+    todayCard.appendChild(prescriptionCard(item, ctx));
+  });
+
+  plan.notes.forEach((note) => todayCard.appendChild(el('div', { class: 'note', style: 'margin-top:8px', text: note })));
+  root.appendChild(todayCard);
+
+  // --- 筋群の週間ハードセット -----------------------------------------
+  root.appendChild(el('h2', { class: 'section', text: '筋群別 週間ハードセット' }));
+  muscles
+    .slice()
+    .sort((a, b) => b.week.hardSets - a.week.hardSets)
+    .forEach((m) => root.appendChild(muscleRow(m, ctx)));
+
+  // --- シグナル -------------------------------------------------------
+  root.appendChild(el('h2', { class: 'section', text: '記録から読み取れること' }));
+  const signalBox = el('div', { class: 'card' });
+  if (signals.length === 0) {
+    signalBox.appendChild(el('div', { class: 'muted small', text: '特筆すべき変化はありません。' }));
+  }
+  signals.slice(0, 8).forEach((s) => {
+    signalBox.appendChild(el('div', { class: `signal signal--${s.level}` }, [el('span', { text: s.message })]));
+  });
+  signalBox.appendChild(el('div', { class: 'hint', text: '※ 医学的な診断ではありません。記録された数値の変化を説明しているだけです。' }));
+  root.appendChild(signalBox);
+
+  return root;
+}
+
+function statTile(title, value, sub) {
+  return el('div', { class: 'card card--flat', style: 'margin:0;padding:10px' }, [
+    el('div', { class: 'tiny muted', text: title }),
+    el('div', { class: 'big-num', text: value }),
+    el('div', { class: 'tiny muted', text: sub }),
+  ]);
+}
+
+function prescriptionCard(item, ctx) {
+  const card = el('div', { class: 'card card--flat rx', style: 'margin-top:10px' });
+  card.appendChild(el('div', { class: 'row row--between' }, [
+    el('div', {}, [
+      el('div', { class: 'rx__name', text: item.name }),
+      el('div', { class: 'tiny muted', text: item.muscleLabel }),
+    ]),
+    el('span', { class: 'pill', text: item.decisionLabel }),
+  ]));
+
+  const isNew = item.decisionCode === 'start';
+  card.appendChild(el('div', { class: 'rx__numbers' }, [
+    rxNum(isNew && !item.weight ? '—' : `${num(item.weight)}`, 'kg'),
+    rxNum(`${num(item.repMin)}〜${num(item.repMax)}`, 'reps'),
+    rxNum(`${item.sets}`, 'sets'),
+    rxNum(`${num(item.rirMin)}〜${num(item.rirMax)}`, 'RIR'),
+  ]));
+
+  card.appendChild(el('div', { class: 'tiny muted', text: item.reason }));
+  if (item.lastSession) {
+    card.appendChild(el('div', { class: 'tiny muted', style: 'margin-top:4px',
+      text: `前回(${daysAgoLabel(item.lastSession.daysAgo)}): ${item.lastSession.setLines.join(' / ')}` }));
+  }
+  if (item.alternative) {
+    card.appendChild(el('div', { class: 'note', style: 'margin-top:8px',
+      text: `別案: ${item.alternative.label} — ${item.alternative.reason}` }));
+  }
+  card.appendChild(el('button', {
+    class: 'btn btn--primary btn--block', style: 'margin-top:10px',
+    onclick: () => ctx.navigate('log', { exerciseId: item.exerciseId }),
+    text: 'この種目を記録する',
+  }));
+  return card;
+}
+
+function rxNum(value, label) {
+  return el('div', { class: 'rx__num' }, [el('b', { text: value }), el('span', { text: label })]);
+}
+
+function muscleRow(m, ctx) {
+  const target = m.target;
+  const max = Math.max(target.max * 1.4, m.week.hardSets * 1.1, 1);
+  const pct = (v) => `${Math.min(100, Math.max(0, (v / max) * 100))}%`;
+  const fillClass = { under: 'is-under', over: 'is-over', in_range: '' }[m.status.level] || '';
+
+  return el('button', {
+    class: 'mrow',
+    onclick: () => ctx.navigate('muscles', { focus: m.key }),
+  }, [
+    el('div', { class: 'mrow__top' }, [
+      el('div', { class: 'row' }, [
+        el('span', { class: 'mrow__name', text: m.label }),
+        m.priority !== 'normal' ? el('span', { class: 'pill tiny', text: m.priorityLabel }) : null,
+      ]),
+      el('div', { class: 'row' }, [
+        el('span', { class: 'mono', text: `${num(m.week.hardSets)} セット` }),
+        el('span', { class: `pill ${statusPillClass(m.status.level)}`, text: m.status.label }),
+      ]),
+    ]),
+    el('div', { class: 'vbar' }, [
+      el('div', { class: 'vbar__range', style: `left:${pct(target.min)};width:${pct(target.max - target.min)}` }),
+      el('div', { class: `vbar__fill ${fillClass}`, style: `width:${pct(m.week.hardSets)}` }),
+    ]),
+    el('div', { class: 'mrow__stats' }, [
+      el('span', { text: `目標 ${num(target.min)}〜${num(target.max)}` }),
+      el('span', { text: `前週比 ${signed(m.deltaHardSets)}` }),
+      el('span', { text: `4週平均 ${num(m.avg4w.hardSets)}` }),
+      el('span', { text: `${trendMark(m.trend.direction)} ${m.trend.label}` }),
+      el('span', { text: `前回 ${daysAgoLabel(m.daysSinceLast)}` }),
+    ]),
+  ]);
+}
+return { renderToday };
+})();
+const { renderToday } = viewToday;
+
+// ===== js/views/log.js =============================================
+const viewLog = (() => {
+// 記録画面。ジムでの片手操作を最優先にした入力UI。
+// 重量 → レップ → RIR を、タップだけで完了できるようにしている。
+
+
+const RIR_CHOICES = [
+  { value: 0, hint: '限界' },
+  { value: 1, hint: '' },
+  { value: 2, hint: '' },
+  { value: 3, hint: '' },
+  { value: 4, hint: '余裕' },
+  { value: 5, hint: '5+' },
+];
+
+function renderLog(ctx) {
+  const state = store.getState();
+  const root = el('div');
+
+  if (state.exercises.length === 0) {
+    root.appendChild(el('div', { class: 'card' }, [
+      el('div', { text: '種目が登録されていません。' }),
+      el('button', {
+        class: 'btn btn--primary btn--block', style: 'margin-top:10px',
+        text: '設定で種目を追加する', onclick: () => ctx.navigate('settings'),
+      }),
+    ]));
+    return root;
+  }
+
+  const log = ctx.logState;
+  if (!log.exerciseId || !state.exercises.some((ex) => ex.id === log.exerciseId)) {
+    selectExercise(ctx, (ctx.analysis?.plan.items[0]?.exerciseId) || state.exercises[0].id);
+  }
+  const exercise = store.exerciseById(log.exerciseId);
+  const evaluation = ctx.analysis?.exercises.find((item) => item.id === log.exerciseId) || null;
+
+  // --- 日付 ------------------------------------------------------------
+  root.appendChild(el('div', { class: 'row row--between', style: 'margin-bottom:10px' }, [
+    el('span', { class: 'card__title', text: '記録する日' }),
+    el('input', {
+      type: 'date', value: log.date, style: 'width:auto',
+      onchange: (e) => { log.date = e.target.value || store.todayISO(); ctx.render(); },
+    }),
+  ]));
+
+  // --- 種目ピッカー ----------------------------------------------------
+  const planIds = (ctx.analysis?.plan.items || []).map((item) => item.exerciseId);
+  const ordered = [
+    ...state.exercises.filter((ex) => planIds.includes(ex.id)),
+    ...state.exercises.filter((ex) => !planIds.includes(ex.id)),
+  ];
+  root.appendChild(el('div', { class: 'picker' }, ordered.map((ex) => el('button', {
+    class: `picker__item ${ex.id === log.exerciseId ? 'is-active' : ''}`,
+    text: (planIds.includes(ex.id) ? '◎ ' : '') + ex.name,
+    onclick: () => { selectExercise(ctx, ex.id); ctx.render(); },
+  }))));
+
+  // --- 今回の目標 ------------------------------------------------------
+  const plan = evaluation?.next;
+  const targetCard = el('div', { class: 'card card--flat' });
+  targetCard.appendChild(el('div', { class: 'row row--between' }, [
+    el('div', { class: 'rx__name', text: exercise.name }),
+    evaluation ? el('span', { class: 'pill', text: evaluation.decision.label }) : null,
+  ]));
+  if (plan) {
+    targetCard.appendChild(el('div', { class: 'rx__numbers' }, [
+      tile(plan.weight ? num(plan.weight) : '—', 'kg'), tile(`${num(plan.repMin)}〜${num(plan.repMax)}`, 'reps'),
+      tile(String(plan.sets), 'sets'), tile(`${num(plan.rirMin)}〜${num(plan.rirMax)}`, 'RIR'),
+    ]));
+    targetCard.appendChild(el('div', { class: 'tiny muted', text: evaluation.decision.reason }));
+  }
+  if (evaluation?.lastSession) {
+    targetCard.appendChild(el('div', { class: 'tiny muted', style: 'margin-top:4px',
+      text: `前回(${daysAgoLabel(evaluation.lastSession.daysAgo)}): ${evaluation.lastSession.setLines.join(' / ')}` }));
+  }
+  root.appendChild(targetCard);
+
+  // --- 入力: 重量 / レップ / RIR ---------------------------------------
+  const input = el('div', { class: 'card stack' });
+  const step = Number(exercise.weightStep || 2.5);
+
+  input.appendChild(stepper({
+    label: 'WEIGHT (kg)', value: log.weight, step,
+    onChange: (v) => { log.weight = Math.max(0, round2(v)); ctx.render(); },
+  }));
+  input.appendChild(stepper({
+    label: 'REPS', value: log.reps, step: 1,
+    onChange: (v) => { log.reps = Math.max(1, Math.round(v)); ctx.render(); },
+  }));
+
+  input.appendChild(el('div', {}, [
+    el('div', { class: 'tiny muted', style: 'margin-bottom:4px', text: 'RIR（あと何回できたか）' }),
+    el('div', { class: 'rir-row' }, RIR_CHOICES.map((choice) => el('button', {
+      class: `rir ${choice.value >= 4 ? 'is-sub' : ''} ${log.rir === choice.value ? 'is-active' : ''}`,
+      onclick: () => { log.rir = choice.value; ctx.render(); },
+    }, [
+      el('span', { text: choice.value === 5 ? '5+' : String(choice.value) }),
+      choice.hint ? el('small', { text: choice.hint }) : null,
+    ]))),
+    el('div', { class: 'row row--between', style: 'margin-top:8px;gap:10px' }, [
+      el('button', {
+        class: `btn btn--sm ${log.formBreakdown ? 'btn--danger' : 'btn--ghost'}`,
+        style: 'white-space:nowrap',
+        text: log.formBreakdown ? '☑ フォーム破綻' : '☐ フォーム破綻',
+        onclick: () => { log.formBreakdown = !log.formBreakdown; ctx.render(); },
+      }),
+      el('span', { class: 'hint', style: 'margin:0;text-align:right',
+        text: 'RIR0〜3をハードセットとして集計。RIR4以上は別集計。' }),
+    ]),
+  ]));
+  root.appendChild(input);
+
+  // --- 記録ボタン ------------------------------------------------------
+  root.appendChild(el('div', { class: 'sticky-actions' }, [
+    el('button', {
+      class: 'btn', text: '前回セットをコピー',
+      onclick: () => {
+        const last = store.lastSetOf(log.exerciseId);
+        if (!last) return toast('この種目の記録がまだありません');
+        log.weight = last.weight; log.reps = last.reps; log.rir = last.rir;
+        log.formBreakdown = !!last.formBreakdown;
+        ctx.render();
+        return undefined;
+      },
+    }),
+    el('button', {
+      class: 'btn btn--primary', text: 'セットを記録',
+      onclick: () => {
+        store.addSet(log.date, {
+          exerciseId: log.exerciseId,
+          weight: Number(log.weight),
+          reps: Number(log.reps),
+          rir: Number(log.rir),
+          formBreakdown: !!log.formBreakdown,
+        });
+        const ex = store.exerciseById(log.exerciseId);
+        if (ex) { ex.currentWeight = Number(log.weight); store.save(); }
+        toast(`記録: ${num(log.weight)}kg × ${num(log.reps)} RIR${num(log.rir)}`);
+        ctx.refresh();
+      },
+    }),
+  ]));
+
+  // --- 今日のセット ----------------------------------------------------
+  const session = store.sessionFor(log.date);
+  const doneForExercise = (session?.sets || []).filter((s) => s.exerciseId === log.exerciseId).length;
+  root.appendChild(el('h2', { class: 'section', text: `${log.date} のセット` }));
+  const listCard = el('div', { class: 'card' });
+  if (plan) {
+    listCard.appendChild(el('div', { class: 'row row--between', style: 'margin-bottom:8px' }, [
+      el('span', { class: 'small muted', text: `${exercise.name}: 目標 ${plan.sets} セット` }),
+      el('span', { class: `pill ${doneForExercise >= plan.sets ? 'pill--ok' : 'pill--muted'}`,
+        text: `${doneForExercise} / ${plan.sets} セット完了` }),
+    ]));
+  }
+  const sets = session?.sets || [];
+  if (sets.length === 0) {
+    listCard.appendChild(el('div', { class: 'muted small', text: 'まだ記録がありません。' }));
+  }
+  sets.forEach((set, index) => {
+    const ex = store.exerciseById(set.exerciseId);
+    const category = categoryOf(set.rir, ctx);
+    listCard.appendChild(el('div', { class: `setline setline--${category}` }, [
+      el('span', { class: 'setline__idx', text: String(index + 1) }),
+      el('div', { class: 'setline__main' }, [
+        el('div', { text: `${ex ? ex.name : '(削除済み種目)'}` }),
+        el('div', { class: 'tiny muted', text:
+          `${num(set.weight)}kg × ${num(set.reps)}回 · RIR${num(set.rir)} · ${categoryLabel(category)}`
+          + (set.formBreakdown ? ' · フォーム破綻' : '') }),
+      ]),
+      el('button', { class: 'btn btn--sm btn--ghost btn--danger', text: '削除',
+        onclick: () => { store.removeSet(log.date, index); ctx.refresh(); } }),
+    ]));
+  });
+  root.appendChild(listCard);
+
+  return root;
+}
+
+function tile(value, label) {
+  return el('div', { class: 'rx__num' }, [el('b', { text: value }), el('span', { text: label })]);
+}
+
+function stepper({ label, value, step, onChange }) {
+  return el('div', { class: 'stepper' }, [
+    el('button', { class: 'stepper__btn', text: '−', onclick: () => onChange(Number(value) - step) }),
+    el('div', { class: 'stepper__value' }, [
+      el('input', {
+        type: 'number', inputmode: 'decimal', value: String(value), step: String(step),
+        onchange: (e) => onChange(Number(e.target.value)),
+      }),
+      el('span', { text: label }),
+    ]),
+    el('button', { class: 'stepper__btn', text: '＋', onclick: () => onChange(Number(value) + step) }),
+  ]);
+}
+
+function round2(value) {
+  return Math.round(value * 100) / 100;
+}
+
+function selectExercise(ctx, exerciseId) {
+  const log = ctx.logState;
+  log.exerciseId = exerciseId;
+  const evaluation = ctx.analysis?.exercises.find((item) => item.id === exerciseId);
+  const last = store.lastSetOf(exerciseId);
+  const exercise = store.exerciseById(exerciseId);
+  const plan = evaluation?.next;
+  log.weight = plan?.weight || last?.weight || exercise?.currentWeight || 20;
+  log.reps = Math.round(plan?.repMax ?? last?.reps ?? 10);
+  const rirTarget = plan ? Math.round((plan.rirMin + plan.rirMax) / 2) : 2;
+  log.rir = Math.min(5, Math.max(0, rirTarget));
+  log.formBreakdown = false;
+  if (!log.date) log.date = store.todayISO();
+}
+
+function categoryOf(rir, ctx) {
+  const rules = ctx.analysis?.rules;
+  const hardMax = rules?.hardSetRirMax ?? 3;
+  const warmMin = rules?.warmupRirMin ?? 6;
+  if (rir <= hardMax) return 'hard';
+  if (rir >= warmMin) return 'prep';
+  return 'sub';
+}
+
+function categoryLabel(category) {
+  return { hard: 'ハードセット', sub: '準ハードセット(別集計)', prep: '準備セット' }[category];
+}
+return { renderLog, selectExercise };
+})();
+const { renderLog, selectExercise } = viewLog;
+
+// ===== js/views/muscles.js =========================================
+const viewMuscles = (() => {
+// 筋群ごとの状態。週間ハードセット / 4週平均 / パフォーマンス / 前回からの日数。
+
+
+function renderMuscles(ctx) {
+  const root = el('div');
+  const analysis = ctx.analysis;
+  if (!analysis) return el('div', { class: 'card', text: '解析中です…' });
+
+  root.appendChild(el('div', { class: 'note', text:
+    '目標セット数はあなたが設定した値です。固定の「最適セット数」は存在しないという前提で、'
+    + '設定範囲と実績、そしてパフォーマンス推移を並べて表示しています。' }));
+
+  const focus = ctx.params.focus;
+  const ordered = [...analysis.muscles].sort((a, b) => {
+    if (a.key === focus) return -1;
+    if (b.key === focus) return 1;
+    return 0;
+  });
+
+  ordered.forEach((m) => root.appendChild(muscleCard(m, ctx, m.key === focus)));
+  return root;
+}
+
+function muscleCard(m, ctx, expanded) {
+  const state = store.getState();
+  const config = state.muscles[m.key] || {};
+  const card = el('div', { class: 'card' });
+
+  card.appendChild(el('div', { class: 'row row--between' }, [
+    el('div', { class: 'row' }, [
+      el('strong', { text: m.label }),
+      el('span', { class: 'pill', text: m.priorityLabel }),
+    ]),
+    el('span', { class: `pill ${statusPillClass(m.status.level)}`, text: m.status.label }),
+  ]));
+
+  card.appendChild(el('div', { class: 'grid-3', style: 'margin-top:10px' }, [
+    stat(num(m.week.hardSets), '今週ハードセット'),
+    stat(num(m.prevWeek.hardSets), '前週'),
+    stat(num(m.avg4w.hardSets), '4週平均'),
+  ]));
+
+  card.appendChild(el('div', { class: 'mrow__stats', style: 'margin-top:8px' }, [
+    el('span', { text: `前週比 ${signed(m.deltaHardSets)}` }),
+    el('span', { text: `準ハードセット ${num(m.week.partialSets)}` }),
+    el('span', { text: `換算セット ${num(m.week.effectiveSets)}` }),
+    el('span', { text: `総ボリューム ${num(m.week.tonnage)}kg` }),
+    el('span', { text: `前回から ${daysAgoLabel(m.daysSinceLast)}` }),
+  ]));
+
+  card.appendChild(el('div', { class: 'note', style: 'margin-top:8px', text: m.status.message }));
+  card.appendChild(el('div', { class: 'note', style: 'margin-top:6px',
+    text: `${trendMark(m.trend.direction)} ${m.trend.label} — ${m.trend.detail}` }));
+
+  // 目標範囲と優先度の編集
+  const editor = el('div', { style: `margin-top:10px; ${expanded ? '' : ''}` });
+  editor.appendChild(el('div', { class: 'card__title', text: '週間目標セット数（自分で設定する）' }));
+  editor.appendChild(el('div', { class: 'grid-3' }, [
+    field('下限', config.targetMin ?? m.target.min, (v) => {
+      store.update((s) => { s.muscles[m.key] = { ...s.muscles[m.key], targetMin: v }; });
+      ctx.refresh();
+    }),
+    field('上限', config.targetMax ?? m.target.max, (v) => {
+      store.update((s) => { s.muscles[m.key] = { ...s.muscles[m.key], targetMax: v }; });
+      ctx.refresh();
+    }),
+    el('label', { class: 'field' }, [
+      el('span', { text: '優先度' }),
+      el('select', {
+        onchange: (e) => {
+          store.update((s) => { s.muscles[m.key] = { ...s.muscles[m.key], priority: e.target.value }; });
+          ctx.refresh();
+        },
+      }, (store.getMaster()?.priorities || []).map((p) => el('option', {
+        value: p.key, text: p.label, selected: (config.priority || 'normal') === p.key,
+      }))),
+    ]),
+  ]));
+  card.appendChild(editor);
+
+  // この筋群の種目と次回目標
+  const exercises = (ctx.analysis.exercises || []).filter((item) => item.primaryMuscle === m.key);
+  if (exercises.length) {
+    card.appendChild(el('div', { class: 'divider' }));
+    card.appendChild(el('div', { class: 'card__title', text: '種目と次回の目標' }));
+    exercises.forEach((item) => {
+      card.appendChild(el('div', { class: 'setline', style: 'align-items:flex-start' }, [
+        el('div', { class: 'setline__main' }, [
+          el('div', {}, [
+            el('strong', { text: item.name }),
+            el('span', { class: 'pill tiny', style: 'margin-left:6px', text: item.decision.label }),
+          ]),
+          el('div', { class: 'tiny muted', text:
+            `次回: ${num(item.next.weight)}kg × ${num(item.next.repMin)}〜${num(item.next.repMax)} × ${item.next.sets}セット / RIR ${num(item.next.rirMin)}〜${num(item.next.rirMax)}` }),
+          item.stall.stalled ? el('div', { class: 'tiny', style: 'color:var(--warn)', text: `停滞シグナル: ${item.stall.reason}` }) : null,
+        ]),
+        el('button', { class: 'btn btn--sm', text: '記録',
+          onclick: () => ctx.navigate('log', { exerciseId: item.id }) }),
+      ]));
+    });
+  }
+
+  return card;
+}
+
+function stat(value, label) {
+  return el('div', { class: 'card card--flat', style: 'margin:0;padding:8px;text-align:center' }, [
+    el('div', { class: 'big-num', style: 'font-size:22px', text: value }),
+    el('div', { class: 'tiny muted', text: label }),
+  ]);
+}
+
+function field(label, value, onChange) {
+  return el('label', { class: 'field' }, [
+    el('span', { text: label }),
+    el('input', {
+      type: 'number', inputmode: 'numeric', min: '0', value: String(value),
+      onchange: (e) => onChange(Number(e.target.value)),
+    }),
+  ]);
+}
+return { renderMuscles };
+})();
+const { renderMuscles } = viewMuscles;
+
+// ===== js/views/progress.js ========================================
+const viewProgress = (() => {
+// 進捗: 筋肥大「そのもの」ではなく、それを支持するトレーニング指標の推移。
+
+
+function renderProgress(ctx) {
+  const analysis = ctx.analysis;
+  if (!analysis) return el('div', { class: 'card', text: '解析中です…' });
+
+  const root = el('div');
+  const muscleKey = ctx.params.muscle || analysis.muscles[0].key;
+  const muscle = analysis.muscles.find((m) => m.key === muscleKey) || analysis.muscles[0];
+
+  root.appendChild(el('div', { class: 'picker' }, analysis.muscles.map((m) => el('button', {
+    class: `picker__item ${m.key === muscle.key ? 'is-active' : ''}`,
+    text: m.label,
+    onclick: () => ctx.navigate('progress', { muscle: m.key, exerciseId: ctx.params.exerciseId }),
+  }))));
+
+  const weekly = analysis.charts.weeklyByMuscle[muscle.key] || [];
+  const labels = weekly.map((w) => formatDate(w.weekStart));
+
+  root.appendChild(chartCard(
+    `${muscle.label}: 週間ハードセット（8週）`,
+    barChart(weekly.map((w) => w.hardSets), labels, { band: [muscle.target.min, muscle.target.max] }),
+    `帯は設定した目標範囲 ${num(muscle.target.min)}〜${num(muscle.target.max)}。黄=不足 / 緑=範囲内 / 赤=上限超え。`,
+  ));
+
+  root.appendChild(chartCard(
+    `${muscle.label}: 週間トレーニングボリューム（kg×レップ）`,
+    lineChart(weekly.map((w) => w.tonnage), labels, { color: '#a78bfa' }),
+    '重量×レップの総和。セット数だけでは見えない負荷の総量を確認できます。',
+  ));
+
+  // 推定1RMは種目ごとに水準が違うため、その筋群で最も記録数が多い1種目に絞って描く。
+  const e1rmAll = analysis.charts.e1rmByMuscle[muscle.key] || [];
+  const e1rm = dominantExerciseSeries(e1rmAll);
+  root.appendChild(chartCard(
+    `${muscle.label}: 推定1RM推移${e1rm.name ? `（${e1rm.name}）` : ''}`,
+    lineChart(e1rm.points.map((p) => p.e1rm), e1rm.points.map((p) => formatDate(p.date)), { color: '#60a5fa' }),
+    '推定1RM = 重量 ×(1+(レップ+RIR)/30)。実測値ではなく推定であり、筋肥大量そのものではありません。',
+  ));
+
+  // 種目単位: 同一重量での最大レップ
+  const exercises = analysis.exercises.filter((item) => item.primaryMuscle === muscle.key);
+  if (exercises.length) {
+    const exerciseId = exercises.some((e) => e.id === ctx.params.exerciseId)
+      ? ctx.params.exerciseId : exercises[0].id;
+    const exercise = exercises.find((e) => e.id === exerciseId);
+    root.appendChild(el('h2', { class: 'section', text: '種目別' }));
+    root.appendChild(el('div', { class: 'picker' }, exercises.map((item) => el('button', {
+      class: `picker__item ${item.id === exerciseId ? 'is-active' : ''}`,
+      text: item.name,
+      onclick: () => ctx.navigate('progress', { muscle: muscle.key, exerciseId: item.id }),
+    }))));
+
+    const reps = analysis.charts.topRepsByExercise[exerciseId] || [];
+    const heaviest = topWeightSeries(reps);
+    root.appendChild(chartCard(
+      `${exercise.name}: 最も多く使った重量(${num(heaviest.weight)}kg)での最大レップ`,
+      lineChart(heaviest.points.map((p) => p.reps), heaviest.points.map((p) => formatDate(p.date)), { color: '#4ade80' }),
+      '同じ重量でレップが伸びているかどうかは、重量が変わらない期間の進歩を示します。',
+    ));
+
+    const history = exercise.history || [];
+    root.appendChild(chartCard(
+      `${exercise.name}: セッション別 総ボリューム`,
+      barChart(history.map((h) => h.tonnage), history.map((h) => formatDate(h.date)), { color: '#38bdf8', showValues: false }),
+      `ハードセット数の推移: ${history.map((h) => h.hardSets).join(' → ') || '—'}`,
+    ));
+  }
+
+  root.appendChild(el('div', { class: 'note', text:
+    'これらの指標は「筋肥大を支持するトレーニングパフォーマンス」の記録です。'
+    + '筋肥大そのものを測定・推定しているわけではありません。' }));
+  return root;
+}
+
+function dominantExerciseSeries(points) {
+  const counts = new Map();
+  points.forEach((p) => counts.set(p.exerciseId, (counts.get(p.exerciseId) || 0) + 1));
+  let id = null; let best = -1;
+  counts.forEach((count, key) => { if (count > best) { best = count; id = key; } });
+  const filtered = points.filter((p) => p.exerciseId === id);
+  return { name: filtered[0]?.exerciseName || '', points: filtered };
+}
+
+function topWeightSeries(points) {
+  const counts = new Map();
+  points.forEach((p) => counts.set(p.weight, (counts.get(p.weight) || 0) + 1));
+  let weight = 0; let best = -1;
+  counts.forEach((count, w) => {
+    if (count > best || (count === best && w > weight)) { best = count; weight = w; }
+  });
+  return { weight, points: points.filter((p) => p.weight === weight) };
+}
+
+function chartCard(title, svg, caption) {
+  return el('div', { class: 'card' }, [
+    el('div', { class: 'card__title', style: 'margin-bottom:6px', text: title }),
+    svg,
+    el('div', { class: 'hint', text: caption }),
+  ]);
+}
+return { renderProgress };
+})();
+const { renderProgress } = viewProgress;
+
+// ===== js/views/settings.js ========================================
+const viewSettings = (() => {
+// 設定: プロフィール / 筋群の優先度と目標 / 種目 / 判定ルール / データ管理。
+
+
+
+function renderSettings(ctx) {
+  const state = store.getState();
+  const master = store.getMaster();
+  const root = el('div');
+
+  // --- プロフィール ----------------------------------------------------
+  const profile = state.profile;
+  root.appendChild(el('div', { class: 'card' }, [
+    el('div', { class: 'card__title', text: 'プロフィール' }),
+    el('div', { class: 'grid-2' }, [
+      numberField('体重 (kg)', profile.bodyweightKg, (v) => setProfile(ctx, 'bodyweightKg', v)),
+      numberField('トレーニング歴 (年)', profile.trainingYears, (v) => setProfile(ctx, 'trainingYears', v)),
+      numberField('週あたりのトレーニング日数', profile.daysPerWeek, (v) => setProfile(ctx, 'daysPerWeek', v)),
+      el('label', { class: 'field' }, [
+        el('span', { text: '目標' }),
+        el('select', { onchange: (e) => setProfile(ctx, 'goal', e.target.value) }, [
+          el('option', { value: 'hypertrophy', text: '筋肥大', selected: profile.goal === 'hypertrophy' }),
+          el('option', { value: 'hypertrophy_strength', text: '筋肥大（筋力も維持）', selected: profile.goal === 'hypertrophy_strength' }),
+        ]),
+      ]),
+    ]),
+    el('div', { class: 'hint', text: '週あたりの日数は「今日どの筋群をやるか」の提案（1日に扱う筋群の数）に使われます。' }),
+  ]));
+
+  // --- 筋群 -------------------------------------------------------------
+  const muscleCard = el('div', { class: 'card' });
+  muscleCard.appendChild(el('div', { class: 'card__title', text: '筋群の優先度と週間目標セット数' }));
+  muscleCard.appendChild(el('div', { class: 'hint', style: 'margin-bottom:8px', text:
+    '初期値は入力を省くためのものです。「週◯セットが最適」という固定値ではありません。' }));
+  (master?.muscles || []).forEach((m) => {
+    const config = state.muscles[m.key] || {};
+    muscleCard.appendChild(el('div', { class: 'setline', style: 'gap:6px' }, [
+      el('div', { style: 'flex:1;min-width:70px' }, [el('strong', { text: m.label })]),
+      el('select', {
+        style: 'width:auto;min-width:92px',
+        onchange: (e) => updateMuscle(ctx, m.key, { priority: e.target.value }),
+      }, (master.priorities || []).map((p) => el('option', {
+        value: p.key, text: p.label, selected: (config.priority || 'normal') === p.key,
+      }))),
+      el('input', {
+        type: 'number', inputmode: 'numeric', style: 'width:62px', value: String(config.targetMin ?? ''),
+        onchange: (e) => updateMuscle(ctx, m.key, { targetMin: Number(e.target.value) }),
+      }),
+      el('span', { class: 'tiny muted', text: '〜' }),
+      el('input', {
+        type: 'number', inputmode: 'numeric', style: 'width:62px', value: String(config.targetMax ?? ''),
+        onchange: (e) => updateMuscle(ctx, m.key, { targetMax: Number(e.target.value) }),
+      }),
+    ]));
+  });
+  root.appendChild(muscleCard);
+
+  // --- 種目 -------------------------------------------------------------
+  root.appendChild(el('h2', { class: 'section', text: '種目' }));
+  root.appendChild(addExerciseCard(ctx));
+  state.exercises.forEach((ex) => root.appendChild(exerciseCard(ex, ctx)));
+
+  // --- 判定ルール --------------------------------------------------------
+  const rules = { ...(master?.defaultRules || {}), ...(state.settings.rules || {}) };
+  root.appendChild(el('div', { class: 'card' }, [
+    el('div', { class: 'card__title', text: '判定ルール（変更できます）' }),
+    el('div', { class: 'grid-2' }, [
+      numberField('ハードセットとみなすRIR上限', rules.hardSetRirMax, (v) => setRule(ctx, 'hardSetRirMax', v), 1),
+      numberField('補助筋への換算率', rules.secondaryDefaultFraction, (v) => setRule(ctx, 'secondaryDefaultFraction', v), 0.1),
+      numberField('RIR4の換算セット数', rules.partialCredit['4'], (v) => setPartial(ctx, '4', v), 0.05),
+      numberField('RIR5の換算セット数', rules.partialCredit['5'], (v) => setPartial(ctx, '5', v), 0.05),
+      numberField('停滞判定に使うセッション数', rules.stallSessions, (v) => setRule(ctx, 'stallSessions', v), 1),
+      numberField('デロード時の重量比', rules.deloadRatio, (v) => setRule(ctx, 'deloadRatio', v), 0.01),
+    ]),
+    el('div', { class: 'hint', text:
+      'RIR0〜3をハードセットとして扱うのは既定値です。RIR4以上は0でも1でもなく、部分的な換算値として別に集計します。' }),
+  ]));
+
+  // --- データ -----------------------------------------------------------
+  root.appendChild(el('div', { class: 'card' }, [
+    el('div', { class: 'card__title', text: 'データ' }),
+    el('div', { class: 'hint', style: 'margin-bottom:8px', text:
+      `記録はこの端末のブラウザ(localStorage)に保存されています。セット数: ${countSets(state)}` }),
+    el('div', { class: 'grid-2' }, [
+      el('button', { class: 'btn', text: 'JSONで書き出す', onclick: () => exportJSON(state) }),
+      el('button', { class: 'btn', text: 'JSONを読み込む', onclick: () => importJSON(ctx) }),
+      el('button', { class: 'btn', text: 'デモデータを読み込む', onclick: () => loadDemo(ctx) }),
+      el('button', { class: 'btn btn--danger', text: 'すべて削除', onclick: () => {
+        if (confirm('保存されている記録をすべて削除します。よろしいですか？')) {
+          store.reset(); ctx.refresh(); toast('削除しました');
+        }
+      } }),
+    ]),
+  ]));
+
+  return root;
+}
+
+// --- 種目カード ----------------------------------------------------------
+
+function addExerciseCard(ctx) {
+  const master = store.getMaster();
+  const library = master?.exerciseLibrary || [];
+  const state = store.getState();
+  const existing = new Set(state.exercises.map((ex) => ex.name));
+  const options = library.filter((item) => !existing.has(item.name));
+
+  const select = el('select', {}, [
+    el('option', { value: '', text: '種目を選択…' }),
+    ...options.map((item) => el('option', { value: item.name, text: item.name })),
+  ]);
+
+  const customName = el('input', { type: 'text', placeholder: '自作種目の名前' });
+  const customMuscle = el('select', {}, (master?.muscles || []).map((m) => el('option', { value: m.key, text: m.label })));
+
+  return el('div', { class: 'card' }, [
+    el('div', { class: 'card__title', text: '種目を追加' }),
+    el('label', { class: 'field' }, [el('span', { text: 'テンプレートから' }), select]),
+    el('button', {
+      class: 'btn btn--block', text: '追加', onclick: () => {
+        const template = library.find((item) => item.name === select.value);
+        if (!template) return toast('種目を選んでください');
+        store.addExercise({ name: template.name, muscles: template.muscles, lower: template.lower });
+        ctx.refresh(); toast(`${template.name} を追加しました`);
+        return undefined;
+      },
+    }),
+    el('div', { class: 'divider' }),
+    el('div', { class: 'grid-2' }, [
+      el('label', { class: 'field' }, [el('span', { text: '自作種目' }), customName]),
+      el('label', { class: 'field' }, [el('span', { text: '対象筋群（主働）' }), customMuscle]),
+    ]),
+    el('button', {
+      class: 'btn btn--block', text: '自作種目を追加', onclick: () => {
+        if (!customName.value.trim()) return toast('種目名を入力してください');
+        store.addExercise({
+          name: customName.value.trim(),
+          muscles: [{ muscle: customMuscle.value, fraction: 1.0 }],
+          lower: ['quads', 'hamstrings', 'glutes', 'calves'].includes(customMuscle.value),
+        });
+        customName.value = '';
+        ctx.refresh(); toast('追加しました');
+        return undefined;
+      },
+    }),
+  ]);
+}
+
+function exerciseCard(exercise, ctx) {
+  const labels = (store.getMaster()?.muscles || []).reduce((acc, m) => ({ ...acc, [m.key]: m.label }), {});
+  const targets = (exercise.muscles || [])
+    .map((m) => `${labels[m.muscle] || m.muscle}${m.fraction < 1 ? `(${m.fraction})` : ''}`)
+    .join(' / ');
+
+  return el('div', { class: 'card card--flat' }, [
+    el('div', { class: 'row row--between' }, [
+      el('div', {}, [
+        el('strong', { text: exercise.name }),
+        el('div', { class: 'tiny muted', text: targets }),
+      ]),
+      el('button', { class: 'btn btn--sm btn--ghost btn--danger', text: '削除', onclick: () => {
+        if (confirm(`${exercise.name} と、その記録を削除します。よろしいですか？`)) {
+          store.removeExercise(exercise.id); ctx.refresh();
+        }
+      } }),
+    ]),
+    el('div', { class: 'grid-3', style: 'margin-top:8px' }, [
+      numberField('目標レップ下限', exercise.targetRepMin, (v) => setExercise(ctx, exercise.id, 'targetRepMin', v), 1),
+      numberField('目標レップ上限', exercise.targetRepMax, (v) => setExercise(ctx, exercise.id, 'targetRepMax', v), 1),
+      numberField('目標セット数', exercise.targetSets, (v) => setExercise(ctx, exercise.id, 'targetSets', v), 1),
+      numberField('目標RIR下限', exercise.targetRirMin, (v) => setExercise(ctx, exercise.id, 'targetRirMin', v), 1),
+      numberField('目標RIR上限', exercise.targetRirMax, (v) => setExercise(ctx, exercise.id, 'targetRirMax', v), 1),
+      numberField('増量ステップ(kg)', exercise.weightStep, (v) => setExercise(ctx, exercise.id, 'weightStep', v), 0.5),
+    ]),
+    el('div', { class: 'hint', text: `現在の重量: ${num(exercise.currentWeight)}kg（記録すると自動更新されます）` }),
+  ]);
+}
+
+// --- 更新ヘルパ ----------------------------------------------------------
+
+function setProfile(ctx, key, value) {
+  store.update((s) => { s.profile[key] = typeof value === 'string' ? value : Number(value); });
+  ctx.refresh();
+}
+
+function updateMuscle(ctx, key, patch) {
+  store.update((s) => { s.muscles[key] = { ...s.muscles[key], ...patch }; });
+  ctx.refresh();
+}
+
+function setRule(ctx, key, value) {
+  store.update((s) => { s.settings.rules = { ...s.settings.rules, [key]: Number(value) }; });
+  ctx.refresh();
+}
+
+function setPartial(ctx, key, value) {
+  store.update((s) => {
+    const current = s.settings.rules.partialCredit || {};
+    s.settings.rules = { ...s.settings.rules, partialCredit: { ...current, [key]: Number(value) } };
+  });
+  ctx.refresh();
+}
+
+function setExercise(ctx, id, key, value) {
+  store.update((s) => {
+    const exercise = s.exercises.find((ex) => ex.id === id);
+    if (exercise) exercise[key] = Number(value);
+  });
+  ctx.refresh();
+}
+
+function numberField(label, value, onChange, step = 0.5) {
+  return el('label', { class: 'field' }, [
+    el('span', { text: label }),
+    el('input', {
+      type: 'number', inputmode: 'decimal', step: String(step), value: value ?? '',
+      onchange: (e) => onChange(e.target.value),
+    }),
+  ]);
+}
+
+function countSets(state) {
+  return state.sessions.reduce((total, session) => total + session.sets.length, 0);
+}
+
+async function exportJSON(state) {
+  const json = JSON.stringify(state, null, 2);
+  const filename = `hypertrophy-log-${new Date().toISOString().slice(0, 10)}.json`;
+
+  // claude.ai の Artifact として開かれている場合、ファイル保存は downloads 機能を通す
+  if (typeof window.claude?.use === 'function') {
+    const downloads = await window.claude.use('downloads');
+    if (!downloads) return toast('この環境ではファイルの書き出しができません');
+    try {
+      await downloads.save({ filename, data: json });
+      toast('書き出しました');
+    } catch (err) {
+      toast(err?.code === 'declined' ? '書き出しをキャンセルしました' : `書き出しできませんでした: ${err?.message || err}`);
+    }
+    return undefined;
+  }
+
+  // ローカルサーバ版 / ファイルを直接開いた場合は通常のダウンロード
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+  return undefined;
+}
+
+function importJSON(ctx) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json';
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!data.exercises || !data.sessions) throw new Error('形式が違います');
+      store.replaceState({ ...store.defaultState(), ...data, onboarded: true });
+      ctx.refresh();
+      toast('読み込みました');
+    } catch (err) {
+      toast(`読み込みに失敗しました: ${err.message}`);
+    }
+  };
+  input.click();
+}
+
+async function loadDemo(ctx) {
+  if (!confirm('現在の記録をデモデータで置き換えます。よろしいですか？')) return;
+  try {
+    const demo = await api.demoState(store.todayISO());
+    store.replaceState({ ...demo, onboarded: true });
+    ctx.refresh();
+    toast('デモデータを読み込みました');
+  } catch (err) {
+    toast(`失敗しました: ${err.message}`);
+  }
+}
+return { loadDemo, renderSettings };
+})();
+const { renderSettings, loadDemo } = viewSettings;
+
+// ===== js/views/onboarding.js ======================================
+const viewOnboarding = (() => {
+// 初回設定。ここで入力するのは「あなたの前提」だけ。
+
+
+
+const STARTER = [
+  'ベンチプレス', 'インクラインダンベルプレス', 'ラットプルダウン', 'バーベルロウ',
+  'ショルダープレス', 'サイドレイズ', 'バーベルカール', 'ケーブルプレスダウン',
+  'バックスクワット', 'ルーマニアンデッドリフト', 'レッグカール', 'ヒップスラスト', 'カーフレイズ',
+];
+
+function renderOnboarding(ctx) {
+  const state = store.getState();
+  const master = store.getMaster();
+  const root = el('div');
+
+  root.appendChild(el('div', { class: 'card' }, [
+    el('div', { class: 'card__title', text: 'はじめに' }),
+    el('p', { class: 'small', text:
+      'このアプリの目的は記録を残すことではなく、「次のトレーニングで各筋群にどれだけ刺激を与えるか」を'
+      + '判断できるようにすることです。まずあなたの前提を設定してください。' }),
+  ]));
+
+  root.appendChild(el('div', { class: 'card' }, [
+    el('div', { class: 'card__title', text: 'プロフィール' }),
+    el('div', { class: 'grid-2' }, [
+      numberField('体重 (kg)', state.profile.bodyweightKg, (v) => set('bodyweightKg', v)),
+      numberField('トレーニング歴 (年)', state.profile.trainingYears, (v) => set('trainingYears', v)),
+      numberField('週あたりの日数', state.profile.daysPerWeek, (v) => set('daysPerWeek', v)),
+      el('label', { class: 'field' }, [
+        el('span', { text: '目標' }),
+        el('select', { disabled: true }, [el('option', { text: '筋肥大', selected: true })]),
+      ]),
+    ]),
+  ]));
+
+  const priorityCard = el('div', { class: 'card' });
+  priorityCard.appendChild(el('div', { class: 'card__title', text: '筋群の優先度と週間目標セット数' }));
+  priorityCard.appendChild(el('div', { class: 'hint', style: 'margin-bottom:8px', text:
+    '目標セット数の初期値は入力を省くためのものです。あとからいつでも変更できます。' }));
+  (master?.muscles || []).forEach((m) => {
+    const config = state.muscles[m.key];
+    priorityCard.appendChild(el('div', { class: 'setline', style: 'gap:6px' }, [
+      el('div', { style: 'flex:1', text: m.label }),
+      el('select', {
+        style: 'width:auto;min-width:92px',
+        onchange: (e) => store.update((s) => { s.muscles[m.key].priority = e.target.value; }),
+      }, master.priorities.map((p) => el('option', {
+        value: p.key, text: p.label, selected: config.priority === p.key,
+      }))),
+      el('input', { type: 'number', style: 'width:60px', value: String(config.targetMin),
+        onchange: (e) => store.update((s) => { s.muscles[m.key].targetMin = Number(e.target.value); }) }),
+      el('span', { class: 'tiny muted', text: '〜' }),
+      el('input', { type: 'number', style: 'width:60px', value: String(config.targetMax),
+        onchange: (e) => store.update((s) => { s.muscles[m.key].targetMax = Number(e.target.value); }) }),
+    ]));
+  });
+  root.appendChild(priorityCard);
+
+  root.appendChild(el('div', { class: 'card' }, [
+    el('div', { class: 'card__title', text: '種目' }),
+    el('div', { class: 'hint', style: 'margin-bottom:8px',
+      text: `登録済み: ${state.exercises.length} 種目（設定画面で追加・編集できます）` }),
+    el('button', {
+      class: 'btn btn--block', text: '基本種目をまとめて追加', onclick: () => {
+        const library = master?.exerciseLibrary || [];
+        const existing = new Set(store.getState().exercises.map((ex) => ex.name));
+        STARTER.forEach((name) => {
+          const template = library.find((item) => item.name === name);
+          if (template && !existing.has(name)) {
+            store.addExercise({ name: template.name, muscles: template.muscles, lower: template.lower });
+          }
+        });
+        ctx.refresh();
+        toast('基本種目を追加しました');
+      },
+    }),
+  ]));
+
+  root.appendChild(el('div', { class: 'sticky-actions' }, [
+    el('button', { class: 'btn', text: 'デモデータで試す', onclick: () => loadDemo(ctx) }),
+    el('button', {
+      class: 'btn btn--primary', text: 'はじめる', onclick: () => {
+        if (store.getState().exercises.length === 0) return toast('先に種目を追加してください');
+        store.update((s) => { s.onboarded = true; });
+        ctx.navigate('today');
+        ctx.refresh();
+        return undefined;
+      },
+    }),
+  ]));
+
+  function set(key, value) {
+    store.update((s) => { s.profile[key] = Number(value); });
+  }
+
+  return root;
+}
+
+function numberField(label, value, onChange) {
+  return el('label', { class: 'field' }, [
+    el('span', { text: label }),
+    el('input', { type: 'number', inputmode: 'decimal', value: String(value), onchange: (e) => onChange(e.target.value) }),
+  ]);
+}
+return { renderOnboarding };
+})();
+const { renderOnboarding } = viewOnboarding;
+
+// ===== js/app.js ============================================
+// 画面の切り替えと、解析エンジン呼び出しの取りまとめ。
+
+
+
+
+
+
+
+
+
+const TITLES = {
+  today: 'TODAY', log: '記録', muscles: '筋群', progress: '進捗', settings: '設定',
+};
+
+const ctx = {
+  view: 'today',
+  params: {},
+  analysis: null,
+  error: null,
+  logState: { exerciseId: null, date: store.todayISO(), weight: 20, reps: 10, rir: 2, formBreakdown: false },
+  navigate,
+  render,
+  refresh,
+};
+
+const viewRoot = document.getElementById('view');
+
+function navigate(view, params = {}) {
+  ctx.view = view;
+  ctx.params = params;
+  if (view === 'log' && params.exerciseId) selectExercise(ctx, params.exerciseId);
+  window.scrollTo({ top: 0 });
+  render();
+}
+
+function render() {
+  const state = store.getState();
+  document.getElementById('headerTitle').textContent = TITLES[ctx.view] || '';
+  document.getElementById('headerDate').textContent =
+    new Date().toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric', weekday: 'short' });
+  updateHeaderStatus();
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.classList.toggle('is-active', tab.dataset.view === ctx.view);
+  });
+
+  clear(viewRoot);
+  if (ctx.error) {
+    viewRoot.appendChild(el('div', { class: 'card' }, [
+      el('strong', { text: '解析サーバに接続できません' }),
+      el('div', { class: 'small muted', text: ctx.error }),
+      el('div', { class: 'hint', text: '記録データは端末に残っています。python3 run.py が動いているか確認してください。' }),
+      el('button', { class: 'btn btn--block', style: 'margin-top:10px', text: '再試行', onclick: () => refresh() }),
+    ]));
+  }
+
+  if (!state.onboarded) {
+    viewRoot.appendChild(renderOnboarding(ctx));
+    return;
+  }
+
+  const views = {
+    today: renderToday, log: renderLog, muscles: renderMuscles,
+    progress: renderProgress, settings: renderSettings,
+  };
+  viewRoot.appendChild((views[ctx.view] || renderToday)(ctx));
+}
+
+function updateHeaderStatus() {
+  const node = document.getElementById('headerStatus');
+  const analysis = ctx.analysis;
+  if (!analysis) {
+    node.textContent = '…';
+    node.className = 'pill pill--muted';
+    return;
+  }
+  const under = analysis.summary.musclesUnder;
+  const over = analysis.summary.musclesOver;
+  node.textContent = `今週 ${analysis.summary.weekHardSets} ハードセット`;
+  node.className = `pill ${over > 0 ? 'pill--over' : under > 3 ? 'pill--warn' : 'pill--ok'}`;
+}
+
+let pending = null;
+async function refresh() {
+  clearTimeout(pending);
+  pending = setTimeout(async () => {
+    try {
+      ctx.analysis = await api.analyze(store.getState(), store.todayISO());
+      ctx.error = null;
+    } catch (err) {
+      ctx.error = err.message;
+    }
+    render();
+  }, 60);
+}
+
+async function boot() {
+  try {
+    store.setMaster(await api.bootstrap());
+  } catch (err) {
+    toast('初期データの取得に失敗しました');
+  }
+  const state = store.load();
+  if (!state.muscles || Object.keys(state.muscles).length === 0) store.reset();
+  document.getElementById('tabbar').addEventListener('click', (event) => {
+    const tab = event.target.closest('.tab');
+    if (tab) navigate(tab.dataset.view);
+  });
+  render();
+  await refresh();
+}
+
+boot();
+
+</script>

@@ -56,7 +56,7 @@ body {
 .tab__icon { font-size: 19px; line-height: 1; }
 .tab.is-active { color: var(--accent); }
 
-.view { padding: 14px 14px 24px; max-width: 720px; margin: 0 auto; }
+.view { padding-block: 16px 24px; padding-inline: 16px; max-width: 720px; margin: 0 auto; }
 
 /* --- 汎用 ----------------------------------------------------------- */
 .card {
@@ -112,6 +112,12 @@ input[type="number"], input[type="text"], input[type="date"], select {
   border-radius: 10px; color: var(--text);
 }
 input:focus, select:focus { outline: 2px solid var(--info); outline-offset: 1px; }
+button:focus-visible, .mrow:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .btn:active, .picker__item:active { transform: none; }
+}
 
 /* --- ボリュームバー -------------------------------------------------- */
 .vbar { position: relative; height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }

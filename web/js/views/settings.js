@@ -223,14 +223,32 @@ function countSets(state) {
   return state.sessions.reduce((total, session) => total + session.sets.length, 0);
 }
 
-function exportJSON(state) {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+async function exportJSON(state) {
+  const json = JSON.stringify(state, null, 2);
+  const filename = `hypertrophy-log-${new Date().toISOString().slice(0, 10)}.json`;
+
+  // claude.ai の Artifact として開かれている場合、ファイル保存は downloads 機能を通す
+  if (typeof window.claude?.use === 'function') {
+    const downloads = await window.claude.use('downloads');
+    if (!downloads) return toast('この環境ではファイルの書き出しができません');
+    try {
+      await downloads.save({ filename, data: json });
+      toast('書き出しました');
+    } catch (err) {
+      toast(err?.code === 'declined' ? '書き出しをキャンセルしました' : `書き出しできませんでした: ${err?.message || err}`);
+    }
+    return undefined;
+  }
+
+  // ローカルサーバ版 / ファイルを直接開いた場合は通常のダウンロード
+  const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `hypertrophy-log-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = filename;
   link.click();
   URL.revokeObjectURL(url);
+  return undefined;
 }
 
 function importJSON(ctx) {

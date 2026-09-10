@@ -168,6 +168,7 @@ def evaluate_exercise(
                     "rirMin": config["rirMin"],
                     "rirMax": config["rirMax"],
                 },
+                "alternative": None,
                 "stall": {"stalled": False, "reason": "記録なし"},
                 "bestE1rm": 0.0,
             }

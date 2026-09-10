@@ -19,6 +19,7 @@
 ```
 .
 ├── run.py                     起動スクリプト（python3 run.py）
+├── build_standalone.py        web/ を1枚のHTMLにまとめる配布用ビルド
 ├── server/
 │   ├── http_app.py            静的配信 + JSON API（標準ライブラリの http.server）
 │   └── engine/                筋肥大の判定ロジック（純粋なPython・状態なし）
@@ -35,6 +36,7 @@
 │   ├── style.css              モバイル優先のスタイル
 │   └── js/
 │       ├── app.js             画面切替とAPI呼び出しの取りまとめ
+│       ├── engine.js          判定ロジックのJS移植（サーバ不要ビルド用）
 │       ├── store.js           localStorage の読み書き（唯一の永続層）
 │       ├── api.js             Python API の薄いラッパ
 │       ├── charts.js          依存なしの最小SVGグラフ
@@ -46,7 +48,11 @@
 │           ├── progress.js    進捗グラフ
 │           ├── settings.js    プロフィール・種目・判定ルール・データ管理
 │           └── onboarding.js  初回設定
-└── tests/test_engine.py       判定ロジックのテスト（29件・標準unittest）
+├── dist/standalone.html       ビルド成果物（サーバ不要の単体HTML）
+└── tests/
+    ├── test_engine.py         判定ロジックのテスト（29件・標準unittest）
+    ├── parity_fixtures.py     Python版とJS移植版の共通フィクスチャ生成
+    └── parity_check.mjs       両者の解析結果が一致することの検証
 ```
 
 ## 2. 各ファイルの役割
@@ -103,8 +109,34 @@ python3 run.py --host 0.0.0.0      # 同一LANのスマホから使う場合
 テスト:
 
 ```bash
-python3 -m unittest discover -s tests -v     # 29件
+python3 -m unittest discover -s tests -v     # 判定ロジック 29件
+
+# Python版エンジンと、単体ビルド用のJS移植版の出力が一致することの確認
+python3 tests/parity_fixtures.py /tmp/fixtures.json /tmp/py_out.json
+node tests/parity_check.mjs /tmp/fixtures.json /tmp/py_out.json
 ```
+
+### スマートフォンで使う（サーバ不要の単体ビルド）
+
+ジムで使うには、PCでサーバを立てずにスマホのブラウザだけで開けたほうが早いので、
+1枚のHTMLにまとめたビルドを用意しています。
+
+```bash
+python3 build_standalone.py                 # → dist/standalone.html
+```
+
+このHTMLは外部リソースを一切読み込まず、解析も端末内で完結します（通信ゼロ）。
+Androidなら、ファイルをそのままブラウザで開くか、Chromeの「ホーム画面に追加」で
+アプリのように使えます。記録はブラウザの localStorage に保存されます。
+
+**通常版との違いは1点だけです。** 通常版は `POST /api/analyze` でPython製エンジンを呼びますが、
+単体ビルドでは `web/js/engine.js`（同じ判定ロジックのJS移植）を直接呼びます。
+画面のコードは両方でまったく同じものを使っています。
+
+移植が同じ判定をしているかは、**同じ入力を両方のエンジンに通して出力全体を突き合わせる**
+`tests/parity_check.mjs` で検証しています（17フィクスチャ・6週間分のデモデータを含む）。
+Pythonの `round()` は偶数丸めなので、JS側もそれに合わせてあります（`roundHalfEven`）。
+判定ロジックを変更するときは、Python版を直したうえでJS移植版にも反映し、この検証を通してください。
 
 ## 4. 筋肥大に関する判定ロジック
 
